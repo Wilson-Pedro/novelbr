@@ -31,15 +31,10 @@ import com.novelsbr.backend.services.NovelService;
 
 @SpringBootApplication
 public class BackendApplication {
-	
-	@Autowired
-	AuthorRepository authorRepository;
+
 	
 	@Autowired
 	AuthorService authorService;
-	
-	@Autowired
-	NovelRepository novelRepository;
 	
 	@Autowired
 	NovelService novelService;
@@ -49,9 +44,6 @@ public class BackendApplication {
 	
 	@Autowired
 	GenreRepository genreRepository;
-	
-	@Autowired
-	ChapterRepository chapterRepository;
 	
 	@Autowired
 	ChapterService chapterService;

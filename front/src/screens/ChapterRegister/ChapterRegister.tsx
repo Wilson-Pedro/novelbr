@@ -1,35 +1,41 @@
-import React, { useEffect, useState } from 'react';
+
+import React, { useEffect, useMemo, useState } from 'react';
 import styles from './ChapterRegister.module.css';
+
 import Navbar from '../../layout/navbar/Navbar';
 import Footer from '../../layout/footer/Rodape';
+
 import 'bootstrap/dist/css/bootstrap.min.css';
+
 import { useParams, useNavigate } from 'react-router-dom';
-
-import Modal from 'react-bootstrap/Modal';
-import Button from 'react-bootstrap/Button';
-
-import 'bootstrap/dist/css/bootstrap.min.css';
-
-import axios from 'axios';
-
-import { chapterService } from './../../services/chapterService';
-
-const API_URL = process.env.REACT_APP_API;
+import { chapterService } from '../../services/chapterService';
 
 export default function ChapterRegister() {
 
     const navigate = useNavigate();
-    const params = useParams();
-    const novelName = params.novelName || '';
+    const { novelName = '' } = useParams();
+
     const [novelId, setNovelId] = useState<number>(0);
-    
-    const [title, setTitle] = useState<string>('');
-    const [chapterText, setChapterText] = useState<string>('');
 
-    const [modalMessage, setModalMessage] = useState("");
-    const [showModal, setShowModal] = useState<boolean>(false);
-    const [showModalError, setShowModalError] = useState<boolean>(false);
+    const [title, setTitle] = useState('');
+    const [chapterText, setChapterText] = useState('');
 
+    const [loadingNovel, setLoadingNovel] = useState(true);
+    const [loading, setLoading] = useState(false);
+
+    const [error, setError] = useState('');
+    const [success, setSuccess] = useState('');
+
+    // Contagem de palavras
+    const wordCount = useMemo(() => {
+        const text = chapterText.trim();
+
+        if (!text) return 0;
+
+        return text.split(/\s+/).length;
+    }, [chapterText]);
+
+    // Carregamento da obra
     useEffect(() => {
 
         const token = localStorage.getItem('token');
@@ -39,128 +45,263 @@ export default function ChapterRegister() {
             return;
         }
 
-        const fecthNovelName = async () => {
+        let active = true;
+
+        const fetchNovelId = async () => {
+
+            setLoadingNovel(true);
+
             try {
+
                 const responseId = await chapterService.getNovelIdByName(novelName);
-                setNovelId(responseId);
-            } catch(error) {
-                console.log(error)
+
+                if (active) {
+                    setNovelId(responseId);
+                }
+
+            } catch (error) {
+
+                console.error('Erro ao buscar a obra:', error);
+
+                if (active) {
+                    setError('Não foi possível localizar a obra.');
+                }
+
+            } finally {
+
+                if (active) {
+                    setLoadingNovel(false);
+                }
+
             }
-        }
-        fecthNovelName();
-    }, [novelId, novelName]);
+        };
 
-    const submitChapter = async (e:any) => { 
+        fetchNovelId();
+
+        return () => {
+            active = false;
+        };
+
+    }, [novelName, navigate]);
+
+    // Cadastro do capítulo
+    const submitChapter = async (e: React.FormEvent<HTMLFormElement>) => {
+
         e.preventDefault();
-        const token = localStorage.getItem('token');
-        try {
-            await chapterService.create({
-                title,
-                chapterText,
-                novelId
-            })
 
-            
-            setShowModal(true);
-            setModalMessage("Capítulo cadastrado com sucesso.");
-        } catch(error) {
-            console.log(error);
-            setShowModalError(true);
-            setModalMessage("Error ao cadastrar capítulo.");
+        setError('');
+        setSuccess('');
+
+        if (novelId <= 0) {
+            setError('Não foi possível identificar a obra.');
+            return;
         }
-    }
 
+        if (!title.trim() || !chapterText.trim()) {
+            setError('Preencha o título e o conteúdo do capítulo.');
+            return;
+        }
+
+        setLoading(true);
+
+        try {
+
+            await chapterService.create({
+                title: title.trim(),
+                chapterText: chapterText.trim(),
+                novelId
+            });
+
+            setSuccess('Capítulo cadastrado com sucesso!');
+
+            setTitle('');
+            setChapterText('');
+
+        } catch (error) {
+
+            console.error('Erro ao cadastrar capítulo:', error);
+
+            setError('Não foi possível cadastrar o capítulo. Tente novamente.');
+
+        } finally {
+
+            setLoading(false);
+
+        }
+    };
+
+    // Voltar para a obra
     function goToNovel() {
         navigate(`/novel/${novelName}`, { replace: true });
     }
 
-    function closeModal() {
-        setShowModalError(false);
-        const username = localStorage.getItem('username');
-        navigate(`/novel/${novelName}`, { replace: true });
-    }
+    return (
 
-    return(
         <div className={styles.container}>
-            <nav className={styles.navbar}>
+
+            <header className={styles.navbar}>
                 <Navbar />
-            </nav>
-            <form onSubmit={submitChapter} className={styles.main}>
-                <div className={styles.divTitle}>
-                    <h1>Cadastrar Capítulo.</h1>
-                </div>
-                <div className={styles.formDiv}>
-                    <label>Título do capítulo</label>
-                    <input
-                        type="text"
-                        className="form-control"
-                        value={title}
-                        onChange={(e) => setTitle(e.target.value)}
-                        placeholder="Título do capítulo"
-                        aria-label="Título do capítulo"
-                        aria-describedby="basic-addon1"
-                        required
-                    /> 
-                </div> <br />
-                <h3>Capítulo</h3> <br />
-                <div className={styles.textEditor}>
-                    <textarea
-                        className="form-control"
-                        value={chapterText}
-                        onChange={(e) => setChapterText(e.target.value)}
-                        placeholder="Capítulo"
-                        id="floatingTextarea2"
-                        required
-                    >
-                    </textarea>
-                </div>
-                <div className={styles.divBtn}>
-                    <button type="submit" className="btn btn-primary">Cadastrar</button>
-                    <button type="button" className="btn btn-danger" onClick={() => goToNovel()}>
-                        Cancelar
-                    </button>
-                </div>
-            </form>
-                        {showModal && (
-                            <>
-                                <Modal show={showModal} onHide={() => setShowModal(false)}>
-                                    <Modal.Header closeButton>
-                                        <Modal.Title>Sucesso</Modal.Title>
-                                    </Modal.Header>
-                                    <Modal.Body>
-                                        <div className={styles.divModalBtn}>
-                                            <h1>{modalMessage}</h1>
-                                        </div>
-                                    </Modal.Body>
-                                    <Modal.Footer>
-                                        <Button variant="secondary" onClick={() => closeModal()}>
-                                            Ok
-                                        </Button>
-                                    </Modal.Footer>
-                                </Modal>
-                            </>
-                        )}
-        
-                        {showModalError && (
-                            <>
-                                <Modal show={showModalError} onHide={() => setShowModalError(false)}>
-                                    <Modal.Header closeButton>
-                                        <Modal.Title>Error</Modal.Title>
-                                    </Modal.Header>
-                                    <Modal.Body>
-                                        <div className={styles.divModalBtn}>
-                                            <h1>{modalMessage}</h1>
-                                        </div>
-                                    </Modal.Body>
-                                    <Modal.Footer>
-                                        <Button variant="secondary" onClick={() => setShowModalError(false)}>
-                                            Ok
-                                        </Button>
-                                    </Modal.Footer>
-                                </Modal>
-                            </>
-                        )}
+            </header>
+
+            <main className={styles.main}>
+
+                {/* Cabeçalho */}
+                <section className={styles.pageHeader}>
+
+                    <span className={styles.sectionLabel}>
+                        ESPAÇO DO AUTOR
+                    </span>
+
+                    <h1>Escreva seu próximo capítulo</h1>
+
+                    <p>
+                        Cada capítulo é uma nova oportunidade de
+                        surpreender seus leitores.
+                    </p>
+
+                </section>
+
+                {/* Identificação da obra */}
+                <section className={styles.novelInfo}>
+
+                    <div className={styles.novelIcon}>
+                        📖
+                    </div>
+
+                    <div className={styles.novelDetails}>
+                        <span>PUBLICANDO EM</span>
+
+                        <h2>{decodeURIComponent(novelName)}</h2>
+                    </div>
+
+                    <div className={styles.novelStatus}>
+                        {loadingNovel ? 'Carregando...' :
+                            novelId > 0 ? 'Obra identificada' : 'Obra não encontrada'}
+                    </div>
+
+                </section>
+
+                <form onSubmit={submitChapter} className={styles.form}>
+
+                    {/* Título */}
+                    <section className={styles.formSection}>
+
+                        <div className={styles.sectionTitle}>
+                            <span>01</span>
+
+                            <div>
+                                <h2>Identificação do capítulo</h2>
+                                <p>Dê um título para esta parte da sua história.</p>
+                            </div>
+                        </div>
+
+                        <div className={styles.formDiv}>
+
+                            <label htmlFor="chapterTitle">
+                                Título do capítulo
+                            </label>
+
+                            <input
+                                id="chapterTitle"
+                                type="text"
+                                className="form-control"
+                                value={title}
+                                onChange={(e) => setTitle(e.target.value)}
+                                placeholder="Ex: O início de uma jornada..."
+                                maxLength={150}
+                                required
+                            />
+
+                        </div>
+
+                    </section>
+
+                    {/* Editor */}
+                    <section className={styles.editorSection}>
+
+                        <div className={styles.sectionTitle}>
+                            <span>02</span>
+
+                            <div>
+                                <h2>Conteúdo do capítulo</h2>
+                                <p>Agora é hora de dar vida à sua história.</p>
+                            </div>
+                        </div>
+
+                        <div className={styles.editorContainer}>
+
+                            <div className={styles.editorHeader}>
+                                <span>EDITOR DE TEXTO</span>
+
+                                <div className={styles.editorStats}>
+                                    <span>{wordCount} palavras</span>
+                                    <span>{chapterText.length} caracteres</span>
+                                </div>
+                            </div>
+
+                            <textarea
+                                id="chapterText"
+                                className={styles.textEditor}
+                                value={chapterText}
+                                onChange={(e) => setChapterText(e.target.value)}
+                                placeholder={`Comece a escrever seu capítulo aqui...
+
+Deixe sua criatividade fluir e conduza seus leitores por uma nova aventura.`}
+                                required
+                            />
+
+                        </div>
+
+                        <p className={styles.editorTip}>
+                            Dica: organize seus parágrafos e revise seu texto
+                            antes de publicar.
+                        </p>
+
+                    </section>
+
+                    {/* Feedback */}
+                    {error && (
+                        <div className={styles.errorMessage} role="alert">
+                            {error}
+                        </div>
+                    )}
+
+                    {success && (
+                        <div className={styles.successMessage} role="status">
+                            {success}
+                        </div>
+                    )}
+
+                    {/* Ações */}
+                    <div className={styles.divBtn}>
+
+                        <button
+                            type="button"
+                            className={styles.cancelButton}
+                            onClick={goToNovel}
+                            disabled={loading}
+                        >
+                            ← Voltar para a obra
+                        </button>
+
+                        <button
+                            type="submit"
+                            className={styles.submitButton}
+                            disabled={loading || loadingNovel || novelId <= 0}
+                        >
+                            {loading ? 'Publicando...' : 'Publicar capítulo'}
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </main>
+
             <Footer />
+
         </div>
+
     );
+
 }

@@ -1,53 +1,215 @@
+
 .searchContainer {
     position: relative;
     width: 100%;
-    max-width: 400px;
+    font-family: Verdana, sans-serif;
 }
 
-.searchContainer input {
+.searchBox {
+    display: flex;
+    align-items: center;
     width: 100%;
-    padding: 10px 40px 10px 14px;
-    font-size: 16px;
-    border: 1px solid #ccc;
-    border-radius: 20px;
+    height: 44px;
+    padding: 4px 5px 4px 17px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 25px;
+    background: rgb(255, 253, 247);
+    box-shadow: 0 2px 6px rgba(60, 40, 5, 0.12);
+    transition: 0.2s ease;
+}
+
+.searchBox:focus-within {
+    border-color: white;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+}
+
+.searchBox input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    height: 100%;
+    border: none;
     outline: none;
-    transition: 0.5s;
+    background: transparent;
+    color: rgb(70, 48, 10);
+    font-size: 13px;
 }
 
-.searchContainer input:focus {
-    border-color: #007bff;
-    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+.searchBox input::placeholder {
+    color: rgb(150, 130, 95);
 }
 
-.searchIncon {
-    position: absolute;
-    right: 15px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #777;
+.clearButton,
+.searchButton {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    width: 35px;
+    height: 35px;
+    border: none;
+    border-radius: 50%;
     cursor: pointer;
+    transition: 0.2s ease;
 }
 
-.ul {
+.clearButton {
+    background: transparent;
+    color: rgb(150, 130, 95);
+    font-size: 12px;
+}
+
+.clearButton:hover {
+    background: rgb(245, 231, 202);
+    color: rgb(90, 60, 10);
+}
+
+.searchButton {
+    background: rgb(141, 96, 13);
+    color: white;
+    font-size: 14px;
+}
+
+.searchButton:hover {
+    background: rgb(90, 60, 10);
+    transform: scale(1.04);
+}
+
+/* Sugestões */
+
+.suggestions {
     position: absolute;
-    top: 38px;
-    left:0;
-    right: 0;
-    background: #fff;
-    border: 1px solid #ccc;
-    max-height: 200px;
+    top: calc(100% + 10px);
+    left: 0;
+    z-index: 1100;
+    width: 100%;
+    max-height: 380px;
     overflow-y: auto;
-    z-index: 1000;
-    list-style-type: disc;
-    border-bottom-left-radius: 10px;
-    border-bottom-right-radius: 10px;
+    border: 1px solid rgba(141, 96, 13, 0.18);
+    border-radius: 12px;
+    background: rgb(255, 253, 247);
+    box-shadow: 0 10px 25px rgba(60, 40, 5, 0.2);
 }
 
-.li {
-    padding: 8px;
+.suggestionsHeader {
+    padding: 13px 16px 9px;
+    color: rgb(150, 120, 65);
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.suggestions ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.suggestions li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 9px 15px;
+    border-bottom: 1px solid rgba(141, 96, 13, 0.1);
+    color: rgb(90, 60, 10);
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.suggestions li:hover,
+.suggestions li.selectedSuggestion {
+    background: rgb(245, 231, 202);
+}
+
+.novelIcon {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    background: rgb(229, 193, 126);
+    color: rgb(90, 60, 10);
+    font-family: 'Passion One', cursive;
+    font-size: 22px;
+}
+
+.novelName {
+    flex: 1;
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.suggestionArrow {
+    color: rgb(141, 96, 13);
+    font-size: 17px;
+}
+
+.suggestionMessage {
+    padding: 20px 16px;
+    color: rgb(120, 100, 70);
+    font-size: 12px;
+    text-align: center;
+}
+
+.suggestionMessage button {
+    display: block;
+    margin: 10px auto 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: rgb(141, 96, 13);
+    font-size: 12px;
+    font-weight: bold;
     cursor: pointer;
 }
 
-.li:hover {
-    background: lightgray;
+.suggestionMessage button:hover {
+    text-decoration: underline;
+}
+
+.viewAll {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    background: rgb(250, 245, 234);
+    color: rgb(141, 96, 13);
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.viewAll:hover {
+    background: rgb(245, 231, 202);
+}
+
+/* Scrollbar */
+
+.suggestions::-webkit-scrollbar {
+    width: 6px;
+}
+
+.suggestions::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: rgb(190, 151, 70);
+}
+
+.suggestions::-webkit-scrollbar-track {
+    background: rgb(250, 245, 234);
+}
+
+@media (max-width: 520px) {
+    .searchBox {
+        height: 42px;
+    }
+
+    .suggestions {
+        max-height: 300px;
+    }
 }

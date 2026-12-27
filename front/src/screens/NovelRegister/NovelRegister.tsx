@@ -1,22 +1,18 @@
-import React, { useState, useEffect } from 'react';
+
+import React, { useEffect, useState } from 'react';
 import styles from './NovelRegister.module.css';
+
 import Navbar from '../../layout/navbar/Navbar';
 import Footer from '../../layout/footer/Rodape';
+
 import { useNavigate } from 'react-router-dom';
 
-import Modal from 'react-bootstrap/Modal';
-import Button from 'react-bootstrap/Button';
-
-import axios from 'axios';
+import 'bootstrap/dist/css/bootstrap.min.css';
 
 import { GendersBackend } from '../../interfaces/NovelInterfaces';
-
-import 'bootstrap/dist/css/bootstrap.min.css';
-import { novelService } from '../../services/novelService';
 import { genreService } from '../../services/genreService';
+import { novelService } from '../../services/novelService';
 import { uploadService } from '../../services/uploadService';
-
-const API_URL = process.env.REACT_APP_API;
 
 export default function NovelRegister() {
 
@@ -24,18 +20,20 @@ export default function NovelRegister() {
     const [genders, setGenders] = useState<string[]>([]);
     const [synopsis, setSynopsis] = useState('');
     const [authorId, setAuthorId] = useState<number>(0);
-    const [imageUri, setImageUri] = useState('')
-    const [selectFile, setSelectFile] = useState<any>(null);
+    const [imageUri, setImageUri] = useState('');
+    const [selectFile, setSelectFile] = useState<File | null>(null);
 
-    const [modalMessage, setModalMessage] = useState("");
-    const [showModal, setShowModal] = useState<boolean>(false);
-    const [showModalError, setShowModalError] = useState<boolean>(false);
+    const [gendersBackend, setGendersBackend] = useState<GendersBackend[]>([]);
+
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+    const [success, setSuccess] = useState('');
+
+    const [previewImage, setPreviewImage] = useState('');
 
     const navigate = useNavigate();
 
-    const[gendersBackend, setGendersBackend] = useState<GendersBackend[]>([]);
-
-
+    // Verificação de autenticação e carregamento dos gêneros
     useEffect(() => {
 
         const token = localStorage.getItem('token');
@@ -46,196 +44,417 @@ export default function NovelRegister() {
             return;
         }
 
-        setAuthorId(userId ? parseInt(userId) : 0);
-        //setTokenUser(token)
+        setAuthorId(userId ? Number(userId) : 0);
+
+        let active = true;
 
         const fetchGenders = async () => {
             try {
-                const response = await genreService.searchGenres()
-                setGendersBackend(response.data);
-            } catch(error) {
-                console.log("Error ao buscar gêneros: ", error)
+                const response = await genreService.searchGenres();
+
+                if (active) {
+                    setGendersBackend(response.data);
+                }
+
+            } catch (error) {
+                console.error('Erro ao buscar gêneros:', error);
+                if (active) {
+                    setError('Não foi possível carregar os gêneros.');
+                }
             }
         };
-        fetchGenders();
-    }, [navigate]); 
 
-    const submitNovel = async (e:any) => {
+        fetchGenders();
+
+        return () => {
+            active = false;
+        };
+
+    }, [navigate]);
+
+    // Gerenciamento da prévia da imagem
+    useEffect(() => {
+
+        if (!selectFile) {
+            setPreviewImage('');
+            return;
+        }
+
+        const imageUrl = URL.createObjectURL(selectFile);
+
+        setPreviewImage(imageUrl);
+
+        return () => {
+            URL.revokeObjectURL(imageUrl);
+        };
+
+    }, [selectFile]);
+
+    // Seleção dos gêneros
+    function addGenders(gender: string) {
+
+        setGenders(previous =>
+            previous.includes(gender)
+                ? previous.filter(item => item !== gender)
+                : [...previous, gender]
+        );
+
+    }
+
+    // Seleção da capa
+    function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+
+        const file = e.target.files?.[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith('image/')) {
+            setError('Selecione um arquivo de imagem válido.');
+            e.target.value = '';
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            setError('A imagem deve possuir no máximo 5 MB.');
+            e.target.value = '';
+            return;
+        }
+
+        setError('');
+        setSelectFile(file);
+        setImageUri(file.name);
+
+    }
+
+    // Upload da imagem
+    async function uploadImage() {
+
+        if (!selectFile) {
+            throw new Error('Nenhuma imagem selecionada.');
+        }
+
+        const formData = new FormData();
+
+        formData.append('file', selectFile);
+
+        await uploadService.uploadImage(formData);
+
+    }
+
+    // Cadastro da obra
+    async function submitNovel(e: React.FormEvent<HTMLFormElement>) {
+
         e.preventDefault();
 
-        if(novelName === "" || genders.length === 0 || synopsis === "" || imageUri === null) {
-            alert("Preencha todos os campos")
+        setError('');
+        setSuccess('');
+
+        if (!novelName.trim() || !synopsis.trim() || genders.length === 0 || !selectFile) {
+            setError('Preencha todos os campos antes de publicar sua obra.');
+            return;
         }
 
-        const token = localStorage.getItem('token');
+        if (authorId <= 0) {
+            setError('Não foi possível identificar o autor. Faça login novamente.');
+            return;
+        }
+
+        setLoading(true);
+
         try {
+
             await novelService.registerNovel({
-                novelName,
+                novelName: novelName.trim(),
                 authorId,
                 genders,
-                synopsis,
+                synopsis: synopsis.trim(),
                 imageUri
-            })
+            });
 
-            await uploadImage();
+            try {
 
-            setShowModal(true);
-            setModalMessage("Novel cadastarda com Sucesso.");
+                await uploadImage();
+
+                setSuccess('Sua obra foi cadastrada com sucesso!');
+
+            } catch (uploadError) {
+
+                console.error('Erro ao enviar a capa:', uploadError);
+
+                setError(
+                    'Sua obra foi cadastrada, mas ocorreu um erro ao enviar a capa.'
+                );
+
+                return;
+            }
+
+            goToProfile();
+
         } catch (error) {
-            console.log(error);
-            setShowModalError(true);
-            setModalMessage("Error ao cadastrar Novel");
-        }
-    }
 
-    const uploadImage = async () => {
-        const token = localStorage.getItem('token');
-        const formData = new FormData();
-        formData.append("file", selectFile);
-        try {
-            await uploadService.uploadImage(formData);
-        } catch(error) {
-            console.log("Error ao fazer upload da imagem: ", error);
-        }
-    }
+            console.error('Erro ao cadastrar obra:', error);
 
-    function addGenders(e:any) {
-        const gender = e.target.value;
-        const newGenders = [...genders, gender];
-        if(!genders.includes(gender)) {
-            setGenders(newGenders);
-        } else {
-            setGenders(newGenders.filter(item => item !== gender));
+            setError('Não foi possível cadastrar sua obra. Tente novamente.');
+
+        } finally {
+            setLoading(false);
         }
+
     }
 
     function goToProfile() {
-        const username = localStorage.getItem('username');
-        navigate(`/profile/${username}`);
-    }
 
-    function closeModal() {
-        setShowModalError(false);
         const username = localStorage.getItem('username');
-        navigate(`/profile/${username}`);
-    }
 
-    const handleFileChange = async (e:any) => {
-        if(e.target.files[0] != null) {
-            setSelectFile(e.target.files[0]);
-            setImageUri(e.target.files[0].name);
-        }
+        navigate(`/profile/${username}`);
+
     }
 
     return (
+
         <div className={styles.container}>
-            <nav className={styles.navbar}>
+
+            <header className={styles.navbar}>
                 <Navbar />
-            </nav>
-            <div className={styles.main}>
-                <form onSubmit={submitNovel} encType="multipart/form-data">
-                    <div className={styles.formDiv}>
-                        <label>Nome da Obra </label>
-                        <input
-                            type="text"
-                            className="form-control"
-                            value={novelName}
-                            onChange={(e) => setNovelName(e.target.value)}
-                            placeholder="Nome da Obra"
-                            aria-label="Nome da Obra"
-                            aria-describedby="basic-addon1"
-                            required
-                        />
-                    </div>
+            </header>
 
-                    <div className={styles.formDiv}>
-                        <label>Gênros</label>
-                    </div>
-                    <div className={styles.divGenders}>
-                        {gendersBackend.map((gender, index) => (
-                            <div className="form-check" key={index}>
-                                    <input className={`form-check-input ${styles.checkBox}`} type="checkbox" value={gender.genreType} onChange={(e) => addGenders(e)} />
-                                    <label>
-                                        {gender.genreType}
-                                    </label>
+            <main className={styles.main}>
+
+                {/* Cabeçalho */}
+                <section className={styles.pageHeader}>
+
+                    <span className={styles.sectionLabel}>
+                        ESPAÇO DO AUTOR
+                    </span>
+
+                    <h1>Publique sua história</h1>
+
+                    <p>
+                        Toda grande história começa com uma ideia.
+                        Compartilhe a sua com o mundo.
+                    </p>
+
+                </section>
+
+                <form
+                    onSubmit={submitNovel}
+                    encType="multipart/form-data"
+                    className={styles.form}
+                >
+
+                    {/* Informações da obra */}
+                    <section className={styles.formSection}>
+
+                        <div className={styles.sectionTitle}>
+                            <span>01</span>
+
+                            <div>
+                                <h2>Informações da obra</h2>
+                                <p>Apresente sua história aos leitores.</p>
                             </div>
-                        ))}
-                    </div>
+                        </div>
 
-                    <div className={styles.formDiv}>
-                        <label>Sinopse</label>
-                        <textarea
-                            className="form-control"
-                            value={synopsis}
-                            onChange={(e) => setSynopsis(e.target.value)}
-                            placeholder="Sinopse"
-                            id="floatingTextarea2"
-                            required
-                        >
-                        </textarea>
-                    </div>
+                        <div className={styles.formDiv}>
 
-                    <div className={styles.formDiv}>
-                        <label>Capa da Obra </label>
-                        <input
-                            type="file"
-                            className="form-control"
-                            name="file"
-                            onChange={handleFileChange}
-                            placeholder="Capa da Obra"
-                            aria-label="Capa da Obra"
-                            required
-                        />
-                    </div>
+                            <label htmlFor="novelName">
+                                Nome da obra
+                            </label>
 
+                            <input
+                                id="novelName"
+                                type="text"
+                                className="form-control"
+                                value={novelName}
+                                onChange={(e) => setNovelName(e.target.value)}
+                                placeholder="Ex: A Jornada de um Herói"
+                                maxLength={150}
+                                required
+                            />
+
+                        </div>
+
+                        <div className={styles.formDiv}>
+
+                            <label>
+                                Gêneros literários
+                            </label>
+
+                            <p className={styles.fieldDescription}>
+                                Selecione os gêneros que melhor representam
+                                sua história.
+                            </p>
+
+                            <div className={styles.divGenders}>
+
+                                {gendersBackend.map((gender) => (
+
+                                    <label
+                                        key={gender.genreType}
+                                        className={`${styles.genderOption} ${
+                                            genders.includes(gender.genreType)
+                                                ? styles.genderSelected
+                                                : ''
+                                        }`}
+                                    >
+
+                                        <input
+                                            type="checkbox"
+                                            value={gender.genreType}
+                                            checked={genders.includes(gender.genreType)}
+                                            onChange={() => addGenders(gender.genreType)}
+                                        />
+
+                                        <span>
+                                            {gender.genreType}
+                                        </span>
+
+                                    </label>
+
+                                ))}
+
+                            </div>
+
+                            {genders.length > 0 && (
+                                <p className={styles.selectedCount}>
+                                    {genders.length} gênero(s) selecionado(s)
+                                </p>
+                            )}
+
+                        </div>
+
+                        <div className={styles.formDiv}>
+
+                            <label htmlFor="synopsis">
+                                Sinopse
+                            </label>
+
+                            <textarea
+                                id="synopsis"
+                                className={`form-control ${styles.synopsis}`}
+                                value={synopsis}
+                                onChange={(e) => setSynopsis(e.target.value)}
+                                placeholder="Apresente sua história, seus personagens e o universo que você criou..."
+                                maxLength={2000}
+                                required
+                            />
+
+                            <span className={styles.characterCount}>
+                                {synopsis.length}/2000 caracteres
+                            </span>
+
+                        </div>
+
+                    </section>
+
+                    {/* Capa da obra */}
+                    <section className={styles.formSection}>
+
+                        <div className={styles.sectionTitle}>
+                            <span>02</span>
+
+                            <div>
+                                <h2>Capa da obra</h2>
+                                <p>Escolha uma imagem que represente sua história.</p>
+                            </div>
+                        </div>
+
+                        <div className={styles.imageSection}>
+
+                            <div className={styles.imagePreview}>
+
+                                {previewImage ? (
+
+                                    <img
+                                        src={previewImage}
+                                        alt="Prévia da capa da obra"
+                                    />
+
+                                ) : (
+
+                                    <div className={styles.imagePlaceholder}>
+                                        <span>📖</span>
+                                        <p>Prévia da capa</p>
+                                    </div>
+
+                                )}
+
+                            </div>
+
+                            <div className={styles.imageUpload}>
+
+                                <label htmlFor="coverImage">
+                                    Selecionar imagem
+                                </label>
+
+                                <input
+                                    id="coverImage"
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={handleFileChange}
+                                    required
+                                />
+
+                                <p>
+                                    Formatos de imagem aceitos pelo navegador.
+                                    Tamanho máximo: 5 MB.
+                                </p>
+
+                                {selectFile && (
+                                    <div className={styles.fileInfo}>
+                                        <span>✓</span>
+                                        {selectFile.name}
+                                    </div>
+                                )}
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    {/* Mensagens */}
+                    {error && (
+                        <div className={styles.errorMessage} role="alert">
+                            {error}
+                        </div>
+                    )}
+
+                    {success && (
+                        <div className={styles.successMessage} role="status">
+                            {success}
+                        </div>
+                    )}
+
+                    {/* Ações */}
                     <div className={styles.divBtn}>
-                        <button type="button" className="btn btn-primary" onClick={submitNovel}>Criar</button>
-                        <button type="button" className="btn btn-danger" onClick={() => goToProfile()}>
+
+                        <button
+                            type="button"
+                            className={styles.cancelButton}
+                            onClick={goToProfile}
+                            disabled={loading}
+                        >
                             Cancelar
                         </button>
-                    </div>
-                </form>
-                {showModal && (
-                    <>
-                        <Modal show={showModal} onHide={() => setShowModal(false)}>
-                            <Modal.Header closeButton>
-                                <Modal.Title>Sucesso</Modal.Title>
-                            </Modal.Header>
-                            <Modal.Body>
-                                <div className={styles.divModalBtn}>
-                                    <h1>{modalMessage}</h1>
-                                </div>
-                            </Modal.Body>
-                            <Modal.Footer>
-                                <Button variant="secondary" onClick={() => closeModal()}>
-                                    Ok
-                                </Button>
-                            </Modal.Footer>
-                        </Modal>
-                    </>
-                )}
 
-                {showModalError && (
-                    <>
-                        <Modal show={showModalError} onHide={() => setShowModalError(false)}>
-                            <Modal.Header closeButton>
-                                <Modal.Title>Error</Modal.Title>
-                            </Modal.Header>
-                            <Modal.Body>
-                                <div className={styles.divModalBtn}>
-                                    <h1>{modalMessage}</h1>
-                                </div>
-                            </Modal.Body>
-                            <Modal.Footer>
-                                <Button variant="secondary" onClick={() => setShowModalError(false)}>
-                                    Ok
-                                </Button>
-                            </Modal.Footer>
-                        </Modal>
-                    </>
-                )}
-            </div>
+                        <button
+                            type="submit"
+                            className={styles.submitButton}
+                            disabled={loading}
+                        >
+                            {loading ? 'Publicando...' : 'Publicar história'}
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </main>
+
             <Footer />
+
         </div>
+
     );
+
 }

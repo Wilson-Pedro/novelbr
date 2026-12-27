@@ -1,163 +1,195 @@
-@charset "UTF-8";
 
-@import url('https://fonts.googleapis.com/css2?family=Passion+One:wght@400;700;900&display=swap');
-
-@import url('https://fonts.googleapis.com/css2?family=Sriracha&display=swap');
-
-:root {
-    --fonte1: Verdana, Geneva, Tahoma, sans-serif;
-    --fonte2: 'Passion One', 'cursive';
-    --fonte3: 'Sriracha', 'cursive';
-}
-
-.linkNone {
-    text-decoration: none;
-    color: inherit;
-}
-
-.navContainer {
+.navbar {
+    position: relative;
+    z-index: 1000;
     width: 100%;
-    max-width: 100%;
+    background: linear-gradient(
+        rgb(233, 158, 18),
+        rgb(141, 96, 13)
+    );
+    box-shadow: 0 3px 10px rgba(60, 40, 5, 0.2);
+}
+
+.navbarContent {
+    width: min(1400px, 96%);
+    min-height: 82px;
     margin: 0 auto;
-    padding: 2.5%;
-    background-image: linear-gradient(rgb(233, 158, 18), rgb(141, 96, 13));
+    display: grid;
+    grid-template-columns: 1fr minmax(250px, 500px) 1fr;
+    align-items: center;
+    gap: 25px;
 }
 
-.divTitle {
-    width: 80%;
-    color: rgb(41, 27, 2);
-    margin-left: 5%;
-}
+/* Logo */
 
-.divTitle h1 {
-    margin-top: 4%;
-    font-size: 300%;
-    font-family: var(--fonte2);
-}
-
-.divTitle h1:hover{
-    color: rgb(10, 7, 0);
-    transition: .9s;
-}
-
-.search {
+.logo {
     display: flex;
     align-items: center;
-    flex-direction: row;
-    width: 50%;
-    max-width: 300px;
-}
-
-nav {
-    display: flex;
-    gap: 20px;
-    justify-content: center;
-    font-size: 100%;
+    justify-self: start;
+    gap: 10px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: rgb(59, 39, 3);
     cursor: pointer;
 }
 
-.dropdownToggle {
-    border: 1px 1px 1px 1px solid black;
+.logoIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    border: 2px solid rgb(59, 39, 3);
+    border-radius: 10px;
+    font-family: 'Passion One', cursive;
+    font-size: 31px;
+    line-height: 1;
 }
 
-.dropdownToggle:hover {
-    color: rgb(0, 0, 0);
-    border: 2px solid rgb(0, 0, 0);
+.logoText {
+    font-family: 'Passion One', cursive;
+    font-size: 29px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    transition: opacity 0.2s ease;
+}
+
+.logo:hover .logoText {
+    opacity: 0.8;
+}
+
+/* Pesquisa */
+
+.search {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Menu */
+
+.userMenu {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.dropdownToggle {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 17px !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    border-radius: 25px !important;
+    background: rgba(255, 255, 255, 0.16) !important;
+    color: white !important;
+    font-family: Verdana, sans-serif;
+    font-size: 13px !important;
+    font-weight: bold !important;
+    box-shadow: none !important;
+}
+
+.dropdownToggle:hover,
+.dropdownToggle:focus,
+.dropdownToggle:active {
+    background: rgba(255, 255, 255, 0.3) !important;
+    color: white !important;
+}
+
+.dropdownToggle::after {
+    margin-left: 5px;
+}
+
+.userIcon {
+    font-size: 19px;
 }
 
 .dropdownMenu {
-    background-image: linear-gradient(rgb(233, 158, 18), rgb(141, 96, 13));
-    color: rgb(53, 34, 3);
-    border: 2px solid rgb(53, 34, 3);
-    padding: 5%;
-    font-weight: bold;
-}
-
-.dropdownMenu:hover {
-    color: rgb(0, 0, 0);
-    border: 2px solid rgb(0, 0, 0);
-    font-weight: bold;
+    min-width: 190px;
+    margin-top: 12px !important;
+    padding: 8px;
+    border: 1px solid rgba(141, 96, 13, 0.15) !important;
+    border-radius: 10px !important;
+    background: rgb(255, 253, 247) !important;
+    box-shadow: 0 8px 20px rgba(60, 40, 5, 0.18);
 }
 
 .dropdownItem {
-    color: rgb(53, 34, 3);
-    font-weight: bold;
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 13px !important;
+    border-radius: 6px;
+    color: rgb(90, 60, 10) !important;
+    font-family: Verdana, sans-serif;
+    font-size: 13px;
+    transition: 0.2s ease;
 }
 
-.dropdownItem:hover {
-    color: rgb(17, 11, 1);
-    background-color: rgb(127, 82, 10);
-    font-weight: bold;
+.dropdownItem:hover,
+.dropdownItem:focus {
+    background: rgb(245, 231, 202) !important;
+    color: rgb(90, 60, 10) !important;
 }
 
-nav p {
-    color: rgb(41, 27, 2);
-    border: 2px solid rgb(41, 27, 2);
-    padding: 5%;
-    font-weight: bold;
-    margin-top: 10%;
+.logoutItem {
+    color: #a33b2f !important;
 }
 
-Link {
-    text-decoration: none;
+.logoutItem:hover {
+    background: #f8e4e1 !important;
+    color: #a33b2f !important;
 }
 
-nav p:hover {
-    color: rgb(121996, 138, 0);
-    border: 2px solid rgb(219, 138, 0);
-    background-color: rgb(49, 31, 0);
-    transition: .9s;
-}
-
-/* Botão de hambúrguer (oculto por padrão) */
-.hamburger {
-  display: none;
-  font-size: 2rem;
-  background: none;
-  border: none;
-  color: rgb(41, 27, 2);
-  cursor: pointer;
-  z-index: 999;
-}
-
-/* Menu de navegação (desktop) */
-.navMenu {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-}
-
+/* Responsividade */
 
 @media (max-width: 768px) {
-    .divTitle {
-        width: 100%;
-        text-align: center;
+    .navbarContent {
+        grid-template-columns: auto 1fr auto;
+        gap: 12px;
+        min-height: 75px;
     }
 
-    .divTitle h1 {
-        font-size: 200%;
+    .logoIcon {
+        width: 38px;
+        height: 38px;
+        font-size: 27px;
+    }
+
+    .logoText {
+        font-size: 22px;
+    }
+
+    .dropdownToggle {
+        padding: 9px 12px !important;
+        font-size: 12px !important;
+    }
+}
+
+@media (max-width: 520px) {
+    .navbarContent {
+        width: 94%;
+        padding: 12px 0;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+    }
+
+    .logo {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .userMenu {
+        grid-column: 2;
+        grid-row: 1;
     }
 
     .search {
-        width: 100%;
-        max-width: 100%;
-        justify-content: center;
-        margin: 10px 0;
+        grid-column: 1 / -1;
+        grid-row: 2;
     }
 
-    nav {
-        flex-direction: row;
-        align-items: center;
-        gap: 10px;
-    }
-
-    nav p {
-        margin-left: 0;
-        text-align: center;
-        width: 110%;
-    }
-
-    .dropdownMenu {
-        width: 100%;
+    .logoText {
+        font-size: 24px;
     }
 }

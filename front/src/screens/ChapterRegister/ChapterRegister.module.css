@@ -1,3 +1,4 @@
+
 @charset "UTF-8";
 
 @import url('https://fonts.googleapis.com/css2?family=Passion+One:wght@400;700;900&display=swap');
@@ -6,104 +7,434 @@
 
 :root {
     --fonte1: Verdana, Geneva, Tahoma, sans-serif;
-    --fonte2: 'Passion One', 'cursive';
-    --fonte3: 'Sriracha', 'cursive';
+    --fonte2: 'Passion One', cursive;
+    --fonte3: 'Sriracha', cursive;
 }
 
 .container {
     width: 100%;
-    height: 100%;
+    min-height: 100vh;
+
     display: flex;
-    justify-content: center;
-    align-items: center;
     flex-direction: column;
-    background: linear-gradient(rgb(176, 150, 86), rgb(223, 191, 110));
+    align-items: center;
+
+    background: linear-gradient(
+        rgb(176, 150, 86),
+        rgb(223, 191, 110)
+    );
+
+    font-family: var(--fonte1);
 }
+
+/* NAVBAR */
 
 .navbar {
     display: flex;
     width: 100%;
-    flex-direction: row;
-    justify-content: space-around;
+    justify-content: center;
     align-items: center;
     padding: .5%;
-    background-image: linear-gradient(rgb(233, 158, 18), rgb(141, 96, 13));
+
+    background-image: linear-gradient(
+        rgb(233, 158, 18),
+        rgb(141, 96, 13)
+    );
+
     border-bottom: 1px solid black;
 }
 
+/* CONTEÚDO PRINCIPAL */
+
 .main {
+    width: 90%;
+    max-width: 1100px;
+
+    margin: 35px 0;
+    padding: 40px;
+
+    background-color: white;
+    border-radius: 10px;
+
+    box-shadow: 0px 0px 8px rgba(0, 0, 0, .25);
+}
+
+/* CABEÇALHO */
+
+.pageHeader {
+    text-align: center;
+    padding-bottom: 30px;
+    margin-bottom: 30px;
+
+    border-bottom: 1px solid rgb(220, 220, 220);
+}
+
+.sectionLabel {
+    color: rgb(141, 96, 13);
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.pageHeader h1 {
+    font-family: var(--fonte3);
+    font-size: 35px;
+    margin: 10px 0;
+}
+
+.pageHeader p {
+    color: rgb(110, 110, 110);
+    font-size: 14px;
+    margin: 0;
+}
+
+/* INFORMAÇÕES DA OBRA */
+
+.novelInfo {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+
+    padding: 20px 25px;
+    margin-bottom: 40px;
+
+    border-radius: 8px;
+
+    background: linear-gradient(
+        95deg,
+        rgb(229, 193, 126),
+        rgb(231, 200, 141)
+    );
+}
+
+.novelIcon {
+    width: 55px;
+    height: 55px;
+    min-width: 55px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: white;
+    border-radius: 8px;
+
+    font-size: 27px;
+}
+
+.novelDetails {
+    flex: 1;
+    min-width: 0;
+}
+
+.novelDetails span {
+    color: rgb(120, 80, 10);
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.novelDetails h2 {
+    font-family: var(--fonte3);
+    font-size: 21px;
+    margin: 5px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.novelStatus {
+    font-size: 11px;
+    color: rgb(90, 70, 30);
+    font-weight: bold;
+}
+
+/* SEÇÕES */
+
+.formSection,
+.editorSection {
+    margin-bottom: 40px;
+}
+
+.sectionTitle {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.sectionTitle > span {
     display: flex;
     justify-content: center;
     align-items: center;
-    flex-direction: column;
-    background-color: white;
-    width: 90%;
-    height: 100%;
-    box-shadow: 0px 0px 3px 0px black;
-    border-radius: 7px;
-    padding-bottom: 5%;
+
+    min-width: 42px;
+    height: 42px;
+
+    border-radius: 50%;
+
+    background: linear-gradient(
+        rgb(233, 158, 18),
+        rgb(141, 96, 13)
+    );
+
+    color: white;
+    font-family: var(--fonte2);
+    font-size: 22px;
 }
 
-.divTitle {
-    width: 100%;
-    color: rgb(63, 37, 0);
+.sectionTitle h2 {
     font-family: var(--fonte3);
-    text-align: center;
-    padding: 3%;
+    font-size: 23px;
+    margin: 0;
 }
 
-.divTitle h1 {
-    cursor: pointer;
+.sectionTitle p {
+    font-size: 12px;
+    color: rgb(120, 120, 120);
+    margin: 4px 0 0;
 }
 
-.divTitle h1:hover {
-    color: rgb(29, 17, 0);
-}
+/* TÍTULO */
 
 .formDiv {
-    width: 100%;
-    padding-left: 5%;
+    display: flex;
+    flex-direction: column;
 }
 
 .formDiv label {
-    font-size: 20px;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 10px;
 }
 
 .formDiv input {
-    font-size: 15px;
-    border: 1px solid black;
-    width: 98%;
+    padding: 12px;
+    font-size: 14px;
+}
+
+.formDiv input:focus {
+    border-color: rgb(141, 96, 13);
+    box-shadow: 0 0 5px rgba(141, 96, 13, .3);
+}
+
+/* EDITOR */
+
+.editorContainer {
+    border: 1px solid rgb(210, 195, 165);
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+.editorHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    padding: 14px 18px;
+
+    background-color: rgb(250, 247, 240);
+    border-bottom: 1px solid rgb(220, 210, 190);
+}
+
+.editorHeader > span {
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    color: rgb(141, 96, 13);
+}
+
+.editorStats {
+    display: flex;
+    gap: 20px;
+}
+
+.editorStats span {
+    font-size: 11px;
+    color: rgb(110, 110, 110);
 }
 
 .textEditor {
-    width: 95%;
+    display: block;
+
+    width: 100%;
+    min-height: 500px;
+
+    padding: 30px;
+
+    border: none;
+    outline: none;
+    resize: vertical;
+
+    background-color: white;
+    color: rgb(45, 45, 45);
+
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 17px;
+    line-height: 1.9;
+
+    text-align: justify;
 }
+
+.textEditor::placeholder {
+    color: rgb(170, 170, 170);
+    text-align: left;
+}
+
+.textEditor:focus {
+    box-shadow: inset 0 0 0 1px rgb(229, 193, 126);
+}
+
+.editorTip {
+    color: rgb(130, 130, 130);
+    font-size: 11px;
+    margin-top: 12px;
+}
+
+/* FEEDBACK */
+
+.errorMessage,
+.successMessage {
+    padding: 13px;
+    margin: 20px 0;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+.errorMessage {
+    color: rgb(150, 30, 30);
+    background-color: rgb(255, 235, 235);
+    border: 1px solid rgb(230, 170, 170);
+}
+
+.successMessage {
+    color: rgb(60, 110, 30);
+    background-color: rgb(235, 245, 225);
+    border: 1px solid rgb(180, 210, 160);
+}
+
+/* BOTÕES */
 
 .divBtn {
-    margin-top: 8%;
     display: flex;
-    align-items: start;
     justify-content: space-between;
-    width: 50%;
+    align-items: center;
+    gap: 15px;
+
+    padding-top: 25px;
+    border-top: 1px solid rgb(220, 220, 220);
 }
 
-.linkNone {
-    text-decoration: none;
-    color: inherit;
+.submitButton,
+.cancelButton {
+    min-width: 180px;
+    padding: 13px 20px;
+
+    border-radius: 6px;
+
+    font-size: 14px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: .2s;
 }
 
-@media (max-width: 1024px) {
-    .navbar {
-        flex-direction: column;
-        padding: 2%;
-        font-size: 95%;
+.submitButton {
+    border: none;
+    background-color: rgb(141, 96, 13);
+    color: white;
+}
+
+.submitButton:hover:not(:disabled) {
+    background-color: rgb(90, 60, 10);
+    transform: translateY(-2px);
+}
+
+.cancelButton {
+    border: 1px solid rgb(200, 190, 170);
+    background-color: white;
+    color: rgb(100, 100, 100);
+}
+
+.cancelButton:hover:not(:disabled) {
+    background-color: rgb(245, 240, 230);
+    color: black;
+}
+
+.submitButton:disabled,
+.cancelButton:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 768px) {
+
+    .main {
+        width: 95%;
+        padding: 30px 22px;
     }
+
+    .textEditor {
+        min-height: 400px;
+        padding: 20px;
+    }
+
+    .novelInfo {
+        flex-wrap: wrap;
+    }
+
 }
 
-@media (max-width: 600px) {
-    .navbar {
-        font-size: 85%;
-        padding: 4%;
-        flex-direction: column;
+@media (max-width: 550px) {
+
+    .main {
+        padding: 25px 17px;
+        margin: 20px 0;
     }
+
+    .pageHeader h1 {
+        font-size: 28px;
+    }
+
+    .sectionTitle h2 {
+        font-size: 19px;
+    }
+
+    .novelInfo {
+        padding: 15px;
+        gap: 12px;
+    }
+
+    .novelStatus {
+        width: 100%;
+        padding-left: 67px;
+    }
+
+    .editorHeader {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .editorStats {
+        gap: 12px;
+    }
+
+    .textEditor {
+        min-height: 350px;
+        padding: 15px;
+
+        font-size: 15px;
+    }
+
+    .divBtn {
+        flex-direction: column-reverse;
+    }
+
+    .submitButton,
+    .cancelButton {
+        width: 100%;
+    }
+
 }

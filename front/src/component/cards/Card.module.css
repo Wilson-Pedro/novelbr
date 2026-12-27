@@ -1,74 +1,107 @@
+
 .containerCard {
-    width: 100%;
-    max-width: 300px;
     display: flex;
-    align-items: center;
     flex-direction: column;
-    border: 1px solid black;
-    border-radius: 3px;
-    margin: 1%;
+    width: 100%;
+    max-width: 220px;
+    min-width: 0;
+    overflow: hidden;
+
+    background: rgb(255, 253, 247);
+    border: 1px solid rgba(141, 96, 13, 0.18);
+    border-radius: 12px;
+
+    box-shadow: 0 3px 10px rgba(90, 60, 10, 0.12);
+
     cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    margin-right: 2%;
 }
 
 .containerCard:hover {
-    transform: scale(1.05);
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
-    cursor: pointer;
+    transform: translateY(-5px);
+    box-shadow: 0 7px 18px rgba(90, 60, 10, 0.2);
+}
+
+.containerCard:focus-visible {
+    outline: 3px solid rgb(141, 96, 13);
+    outline-offset: 4px;
 }
 
 .containerImage {
     width: 100%;
-    max-width: 600px;
-    height: 300px;
-    /* height: 100%; */
-    border: 2px solid black;
-    background-color: coral;
+    height: 280px;
+    overflow: hidden;
+    background: rgb(231, 200, 141);
 }
 
 .responsiveImage {
+    display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.containerCard:hover .responsiveImage {
+    transform: scale(1.04);
+}
+
+.imagePlaceholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 12px;
+    color: rgb(90, 60, 10);
+    font-size: 14px;
+    text-align: center;
 }
 
 .containerInfo {
-    display: flex;
-    align-items: center;
+    padding: 14px 12px;
     text-align: center;
-    text-align: center;
-    flex-direction: column;
-    padding: 5%;
-    max-height: 40%;
-    width: 100%;
-    font-size: clamp(16px, 2.5vw, 32px);
 }
 
-/* text-decoration: underline;
-white-space: nowrap; Evita que o texto quebre em várias linhas
-overflow: hidden; Esconde o excesso 
-text-overflow: ellipsis; Adiciona "..." quando o texto for longo
-max-width: 100%; Garante que o texto não ultrapasse a div */
-
 .containerInfo h3 {
-    padding: 1%;
-    text-decoration: underline;
-    white-space: nowrap;
+    display: -webkit-box;
     overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+
+    margin: 0 0 8px;
+    color: rgb(90, 60, 10);
+    font-family: Georgia, serif;
+    font-size: 17px;
+    font-weight: bold;
+    line-height: 1.35;
 }
 
 .containerInfo p {
-    color: blue;
-    font-size: 2.5vh;
-    font-weight: bold;
+    overflow: hidden;
+    margin: 0;
+
+    color: rgb(141, 96, 13);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.containerInfo p:hover {
-    color: rgb(0, 1, 55);
+@media (max-width: 480px) {
+    .containerCard {
+        max-width: 100%;
+    }
+
+    .containerImage {
+        height: 240px;
+    }
 }
 
-
-.linkNone {
-    text-decoration: none;
+@media (prefers-reduced-motion: reduce) {
+    .containerCard,
+    .responsiveImage {
+        transition: none;
+    }
 }

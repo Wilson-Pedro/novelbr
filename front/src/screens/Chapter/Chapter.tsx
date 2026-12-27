@@ -1,200 +1,391 @@
-import React, { useState, useEffect } from 'react';
+
+import React, { useEffect, useMemo, useState } from 'react';
 import styles from './Chapter.module.css';
+
 import Navbar from '../../layout/navbar/Navbar';
 import Footer from '../../layout/footer/Rodape';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import { useParams, useNavigate } from 'react-router-dom';
-import { ChapterInfo } from '../../interfaces/ChapterInterfaces';
 import Comments from '../../component/Comments/Comments';
-import { BackendCommentsI } from '../../interfaces/CommentInterfaces';
+
+import { useParams, useNavigate } from 'react-router-dom';
 import { Tabs, Tab } from 'react-bootstrap';
+import DOMPurify from 'dompurify';
+
+import { ChapterInfo } from '../../interfaces/ChapterInterfaces';
+import { BackendCommentsI } from '../../interfaces/CommentInterfaces';
 
 import { chapterService } from '../../services/chapterService';
-
 import { commentService } from '../../services/commentService';
 
-export default function Chapter() {
+interface ChapterNavigationProps {
+    chapterNumber: number;
+    maxChapterNumber: number;
+    onNavigate: (number: number) => void;
+}
 
-    const [chapterInfo, setChapterInfo] = useState<ChapterInfo>({} as ChapterInfo);
+function ChapterNavigation({
+    chapterNumber,
+    maxChapterNumber,
+    onNavigate
+}: ChapterNavigationProps) {
+    return (
+        <div className={styles.chapterNavigation}>
+            {chapterNumber > 1 ? (
+                <button
+                    type="button"
+                    className={styles.navButton}
+                    onClick={() => onNavigate(chapterNumber - 1)}
+                >
+                    <span>←</span> Anterior
+                </button>
+            ) : (
+                <span />
+            )}
+
+            <span className={styles.chapterCounter}>
+                Capítulo {chapterNumber} de {maxChapterNumber}
+            </span>
+
+            {chapterNumber < maxChapterNumber ? (
+                <button
+                    type="button"
+                    className={styles.navButton}
+                    onClick={() => onNavigate(chapterNumber + 1)}
+                >
+                    Próximo <span>→</span>
+                </button>
+            ) : (
+                <span />
+            )}
+        </div>
+    );
+}
+
+export default function Chapter() {
+    const navigate = useNavigate();
+
+    const { novelName = '', chapterNumber: chapterParam } = useParams();
+
+    const chapterNumber = Number(chapterParam);
+
+    const [chapterInfo, setChapterInfo] = useState<ChapterInfo>(
+        {} as ChapterInfo
+    );
+
     const [chapterId, setChapterId] = useState<number>(0);
-    const [maxChapterNumber, setMaxChapterNumber] = useState<number>(1);
     const [novelId, setNovelId] = useState<number>(0);
+    const [maxChapterNumber, setMaxChapterNumber] = useState<number>(1);
 
     const [backendComments, setBackendComments] = useState<BackendCommentsI[]>([]);
     const [authorId, setAuthorId] = useState<number>(0);
 
-    const params = useParams();
-    const novelName = params.novelName ?? '';
-    const chapterNumber = parseInt(params.chapterNumber || '');
+    const [loading, setLoading] = useState<boolean>(true);
+    const [error, setError] = useState<string>('');
 
-    const commentByCode:number = 2;
+    const commentByCode = 2;
 
-    const navigate = useNavigate();
+    const sanitizedChapterText = useMemo(() => {
+        return DOMPurify.sanitize(chapterInfo.chapterText || '');
+    }, [chapterInfo.chapterText]);
 
-    // COMMENTS
+    // Busca as informações do capítulo
+    useEffect(() => {
+        let active = true;
+
+        const fetchChapter = async () => {
+            if (!novelName || !Number.isInteger(chapterNumber) || chapterNumber < 1) {
+                setError('Capítulo não encontrado.');
+                setLoading(false);
+                return;
+            }
+
+            setLoading(true);
+            setError('');
+            setChapterInfo({} as ChapterInfo);
+            setChapterId(0);
+            setNovelId(0);
+            setBackendComments([]);
+
+            const storedUserId = Number(localStorage.getItem('userId'));
+            setAuthorId(Number.isFinite(storedUserId) ? storedUserId : 0);
+
+            try {
+                const response = await chapterService.fetchChapter(
+                    novelName,
+                    chapterNumber
+                );
+
+                if (!active) return;
+
+                setChapterInfo(response);
+                setNovelId(response.novelId);
+                setChapterId(response.chapterId);
+            } catch (error) {
+                console.error('Erro ao buscar capítulo:', error);
+
+                if (active) {
+                    setError('Não foi possível carregar este capítulo.');
+                }
+            } finally {
+                if (active) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        fetchChapter();
+
+        return () => {
+            active = false;
+        };
+    }, [novelName, chapterNumber]);
+
+    // Busca o número do último capítulo da obra
+    useEffect(() => {
+        let active = true;
+
+        if (!novelId) return;
+
+        const fetchMaxChapterNumber = async () => {
+            try {
+                const response = await chapterService.fetchMaxChapterNumber(novelId);
+
+                if (active) {
+                    setMaxChapterNumber(response.chapterNumber || 1);
+                }
+            } catch (error) {
+                console.error('Erro ao buscar o último capítulo:', error);
+            }
+        };
+
+        fetchMaxChapterNumber();
+
+        return () => {
+            active = false;
+        };
+    }, [novelId]);
+
+    // Busca os comentários do capítulo
+    useEffect(() => {
+        let active = true;
+
+        if (!chapterId) return;
+
+        const fetchComments = async () => {
+            try {
+                const response = await commentService.fetchCommentsByChapter(chapterId);
+
+                if (active) {
+                    setBackendComments(response.data);
+                }
+            } catch (error) {
+                console.error('Erro ao buscar comentários:', error);
+            }
+        };
+
+        fetchComments();
+
+        return () => {
+            active = false;
+        };
+    }, [chapterId]);
+
+    // Navegação entre capítulos
+    const goToChapter = (number: number) => {
+        navigate(`/novel/${encodeURIComponent(novelName)}/chapter/${number}`);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const goToNovel = () => {
+        navigate(`/novel/${encodeURIComponent(novelName)}`);
+    };
+
+    // Adicionar comentário
     const postComment = async (bodyText: string, parentId: number) => {
-        const token = localStorage.getItem('token');
         try {
             const response = await commentService.create({
                 authorId,
                 commentByCode,
-                entityId: chapterId || 0,
-                parentId: parentId ? parentId : null,
+                entityId: chapterId,
+                parentId: parentId || null,
                 bodyText
             });
-            const newComment = response.data;
-            onAddComment(newComment);
 
+            setBackendComments(current => [response.data, ...current]);
         } catch (error) {
-            console.log("Error ao adicionar comentário", error);
+            console.error('Erro ao adicionar comentário:', error);
+            throw error;
         }
     };
 
+    // Atualizar comentário
     const updateComment = async (bodyText: string, commentId: number) => {
-        const token = localStorage.getItem('token');
         try {
-            const response = await commentService.updateComment(bodyText, commentId)
+            const response = await commentService.updateComment(
+                bodyText,
+                commentId
+            );
 
-            const commentUpdated = response.data;
-            handleUpdateComment(commentUpdated, commentId);
+            setBackendComments(current =>
+                current.map(comment =>
+                    comment.id === commentId ? response.data : comment
+                )
+            );
         } catch (error) {
-            console.log(error)
+            console.error('Erro ao atualizar comentário:', error);
+            throw error;
         }
-    }
+    };
 
-    const deleteComment = (commentId: number) => {
-        const token = localStorage.getItem('token');
+    // Excluir comentário
+    const deleteComment = async (commentId: number) => {
+        const confirmed = window.confirm('Deseja realmente excluir este comentário?');
+
+        if (!confirmed) return;
+
         try {
-            if (window.confirm('Deletar Comentário?')) {
-                commentService.deleteComment(commentId);
-            }
+            await commentService.deleteComment(commentId);
+
+            setBackendComments(current =>
+                current.filter(comment => comment.id !== commentId)
+            );
         } catch (error) {
-            console.log(error)
+            console.error('Erro ao excluir comentário:', error);
+            alert('Não foi possível excluir o comentário. Tente novamente.');
         }
-        handleDeleteComment(commentId)
-    }
+    };
 
-    const onAddComment = (comment: BackendCommentsI) => {
-        setBackendComments(c => [comment, ...c])
-    }
-
-    const handleUpdateComment = (comment: BackendCommentsI, commentId: number) => {
-        handleDeleteComment(commentId);
-        onAddComment(comment);
-    }
-
-    const handleDeleteComment = (commentId: number) => {
-        setBackendComments(c => c.filter(c => c.id !== commentId));
-    }
-
-    function goToNovel() {
-        navigate(`/novel/${novelName}`);
-    }
-
-    useEffect(() => {
-        const userId = parseInt(localStorage.getItem('userId') || '');
-        setAuthorId(userId);
-
-        const fetchChapter = async () => {
-            try {
-                const response = await chapterService.fetchChapter(novelName, chapterNumber);
-                setChapterInfo(response);
-                setNovelId(response.novelId);
-                setChapterId(response.chapterId)
-            } catch (error) {
-                console.log("Error ao buscar capítulo: ", error)
-            }
-        }
-
-        fetchChapter();
-    }, [novelName, chapterNumber]);
-
-    useEffect(() => {
-        if (novelId !== 0) {
-            const fetchMaxChapterNumber = async () => {
-                try {
-                    const response = await chapterService.fetchMaxChapterNumber(novelId);
-                    setMaxChapterNumber(response.chapterNumber)
-                } catch (error) {
-                    console.log('Error ao buscar o último capítulo da Novel ', error)
-                }
-            }
-            fetchMaxChapterNumber();
-        }
-    }, [novelId]);
-
-    useEffect(() => {
-        if (novelId !== 0) {
-            const fetchCommentsByChapters = async () => {
-                try {
-                    const response = await commentService.fetchCommentsByChapter(chapterId);
-                    setBackendComments(response.data);
-                } catch (error) {
-                    console.log('Error ao buscar o último capítulo da Novel ', error)
-                }
-            }
-            fetchCommentsByChapters();
-        }
-    }, [chapterId]);
-
-    function goToChapter(chapterNumber: number) {
-        navigate(`/novel/${novelName}/chapter/${chapterNumber}`);
-    }
+    const navigation = (
+        <ChapterNavigation
+            chapterNumber={chapterNumber}
+            maxChapterNumber={maxChapterNumber}
+            onNavigate={goToChapter}
+        />
+    );
 
     return (
         <>
             <div className={styles.container}>
                 <nav className={styles.navbar}>
-                    <Navbar
-                    />
+                    <Navbar />
                 </nav>
-                <div className={styles.main}>
-                    <div className={styles.divTitle}>
-                        <h1 onClick={goToNovel}>{chapterInfo.novelName}</h1>
-                    </div>
-                    <div className={styles.divButtons}>
-                        {chapterNumber - 1 === 0 ? (<></>) : (
-                            <> <button type="button" className="btn btn-warning" onClick={() => goToChapter(chapterNumber - 1)}>&#60; Anterior </button> </>
-                        )}
-                        {chapterNumber + 1 > maxChapterNumber ? (
-                            <></>
-                        ) : (<button type="button" className="btn btn-warning" onClick={() => goToChapter(chapterNumber + 1)}>Próximo &#62;</button>)}
-                    </div>
-                    <div className={styles.divTitle}>
-                        <h1>{chapterInfo.title}</h1>
-                    </div>
-                    <div className={styles.divChapter}
-                        dangerouslySetInnerHTML={{ __html: chapterInfo.chapterText }}
-                    >
-                    </div> <br /><br />
-                    <div className={styles.divButtons}>
-                        {chapterNumber - 1 === 0 ? (<></>) : (
-                            <> <button type="button" className="btn btn-warning" onClick={() => goToChapter(chapterNumber - 1)}>&#60; Anterior </button> </>
-                        )}
-                        {chapterNumber + 1 > maxChapterNumber ? (
-                            <></>
-                        ) : (<button type="button" className="btn btn-warning" onClick={() => goToChapter(chapterNumber + 1)}>Próximo &#62;</button>)}
-                    </div>
-                </div>
-            </div>
-            <div className={styles.spa}>
-                <div className="container">
-                    <Tabs defaultActiveKey="secao1" id="tabs-example" className="mb-3">
-                        <Tab eventKey="secao2" title="Comentários">
-                            <div className={styles.commentsDiv}>
-                                <Comments
-                                    currentUserId={authorId}
-                                    comments={backendComments}
-                                    postComment={postComment}
-                                    putComment={updateComment}
-                                    deleteComment={deleteComment}
-                                    token={localStorage.getItem('token')}
-                                />
+
+                <main className={styles.main}>
+                    {loading ? (
+                        <div className={styles.loadingContainer}>
+                            <div className={styles.spinner} />
+                            <p>Preparando sua leitura...</p>
+                        </div>
+                    ) : error ? (
+                        <div className={styles.errorContainer}>
+                            <span className={styles.errorIcon}>!</span>
+                            <h2>Ops! Algo deu errado.</h2>
+                            <p>{error}</p>
+
+                            <button
+                                type="button"
+                                className={styles.backButton}
+                                onClick={goToNovel}
+                            >
+                                Voltar para a obra
+                            </button>
+                        </div>
+                    ) : (
+                        <>
+                            <div className={styles.novelHeader}>
+                                <button
+                                    type="button"
+                                    className={styles.backToNovel}
+                                    onClick={goToNovel}
+                                >
+                                    ← Voltar para a obra
+                                </button>
+
+                                <p className={styles.novelLabel}>
+                                    VOCÊ ESTÁ LENDO
+                                </p>
+
+                                <h1
+                                    className={styles.novelTitle}
+                                    onClick={goToNovel}
+                                    role="button"
+                                    tabIndex={0}
+                                    onKeyDown={event => {
+                                        if (event.key === 'Enter') goToNovel();
+                                    }}
+                                >
+                                    {chapterInfo.novelName}
+                                </h1>
+
+                                <div className={styles.decorativeLine}>
+                                    <span />
+                                </div>
                             </div>
-                        </Tab>
-                    </Tabs>
-                </div>
+
+                            <section className={styles.readingContainer}>
+                                <header className={styles.chapterHeader}>
+                                    <span className={styles.chapterLabel}>
+                                        CAPÍTULO {chapterNumber}
+                                    </span>
+
+                                    <h2 className={styles.chapterTitle}>
+                                        {chapterInfo.title}
+                                    </h2>
+                                </header>
+
+                                {navigation}
+
+                                <article
+                                    className={styles.chapterContent}
+                                    dangerouslySetInnerHTML={{
+                                        __html: sanitizedChapterText
+                                    }}
+                                />
+
+                                {navigation}
+                            </section>
+                        </>
+                    )}
+                </main>
             </div>
+
+            {!loading && !error && (
+                <section className={styles.commentsSection}>
+                    <div className={styles.commentsContainer}>
+                        <div className={styles.commentsHeader}>
+                            <span className={styles.commentsEyebrow}>
+                                PARTICIPE DA HISTÓRIA
+                            </span>
+
+                            <h2>Comentários</h2>
+
+                            <p>
+                                Compartilhe suas impressões sobre este capítulo
+                                com outros leitores.
+                            </p>
+                        </div>
+
+                        <Tabs
+                            defaultActiveKey="comments"
+                            id="chapter-comments"
+                            className={styles.commentsTabs}
+                        >
+                            <Tab eventKey="comments" title="Comentários">
+                                <div className={styles.commentsDiv}>
+                                    <Comments
+                                        currentUserId={authorId}
+                                        comments={backendComments}
+                                        postComment={postComment}
+                                        putComment={updateComment}
+                                        deleteComment={deleteComment}
+                                        token={localStorage.getItem('token')}
+                                    />
+                                </div>
+                            </Tab>
+                        </Tabs>
+                    </div>
+                </section>
+            )}
+
             <Footer />
         </>
     );

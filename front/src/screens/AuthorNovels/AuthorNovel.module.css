@@ -1,3 +1,4 @@
+
 @charset "UTF-8";
 
 @import url('https://fonts.googleapis.com/css2?family=Passion+One:wght@400;700;900&display=swap');
@@ -6,27 +7,23 @@
 
 :root {
     --fonte1: Verdana, Geneva, Tahoma, sans-serif;
-    --fonte2: 'Passion One', 'cursive';
-    --fonte3: 'Sriracha', 'cursive';
+    --fonte2: 'Passion One', cursive;
+    --fonte3: 'Sriracha', cursive;
 }
+
+/* Estrutura principal */
 
 .container {
     width: 100%;
-    height: 100%;
+    min-height: 100vh;
     display: flex;
-    justify-content: center;
-    align-items: center;
     flex-direction: column;
-    background: linear-gradient(rgb(176, 150, 86), rgb(223, 191, 110));
-}
-
-.cardContainer {
-    display: flex;
-    justify-content: center;
     align-items: center;
-    flex-direction: row;
-    width: 100%;
-    flex-wrap: wrap;
+    background: linear-gradient(
+        rgb(176, 150, 86),
+        rgb(223, 191, 110)
+    );
+    font-family: var(--fonte1);
 }
 
 .navbar {
@@ -36,79 +33,340 @@
     justify-content: space-around;
     align-items: center;
     padding: .5%;
-    background-image: linear-gradient(rgb(233, 158, 18), rgb(141, 96, 13));
+    background-image: linear-gradient(
+        rgb(233, 158, 18),
+        rgb(141, 96, 13)
+    );
     border-bottom: 1px solid black;
 }
+
+/* Conteúdo central */
 
 .main {
     background-color: white;
     width: 90%;
-    height: 100%;
+    max-width: 1400px;
+    min-height: 75vh;
+    margin: 35px 0;
+    padding: 0;
+    border-radius: 10px;
     box-shadow: 0px 0px 3px 0px black;
-    border-radius: 7px;
+    overflow: hidden;
 }
 
-.divMain {
-    width: 100%;
-    padding: 3%;
-    text-align: left;
+/* Cabeçalho do perfil */
+
+.profileHeader {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 55px 7%;
+    background: linear-gradient(
+        95deg,
+        rgb(229, 193, 126),
+        rgb(231, 200, 141)
+    );
+    border-bottom: 1px solid rgb(176, 150, 86);
 }
 
-.divMain h1 {
-    text-align: center;
+.profileIcon {
+    min-width: 115px;
+    width: 115px;
+    height: 115px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 3px solid white;
+    background: linear-gradient(
+        rgb(233, 158, 18),
+        rgb(141, 96, 13)
+    );
+    box-shadow: 0 3px 8px rgba(0, 0, 0, .2);
+}
+
+.profileIcon span {
+    color: white;
+    font-size: 55px;
+}
+
+.profileInfo {
+    display: flex;
+    flex-direction: column;
+}
+
+.profileLabel,
+.sectionLabel {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: rgb(90, 90, 90);
+}
+
+.profileInfo h1 {
     font-family: var(--fonte3);
-    padding: 0.2%;
+    font-size: 38px;
+    font-weight: bold;
+    margin: 5px 0;
+    color: black;
 }
 
-.divMain h4 {
-    margin-top: 3%;
+.profileInfo p {
+    font-size: 15px;
+    color: rgb(90, 90, 90);
+    margin: 5px 0 15px;
+}
+
+.profileStats {
+    display: flex;
+    gap: 25px;
+    margin-top: 5px;
+}
+
+.statItem {
+    display: flex;
+    flex-direction: column;
+}
+
+.statItem strong {
+    font-size: 23px;
+    color: black;
+}
+
+.statItem span {
+    font-size: 13px;
+    color: rgb(90, 90, 90);
+}
+
+/* Seção de obras */
+
+.content {
+    padding: 45px 7%;
+}
+
+.sectionHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 35px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgb(223, 191, 110);
+}
+
+.sectionHeader h2 {
+    font-family: var(--fonte3);
+    font-size: 30px;
+    font-weight: bold;
+    margin: 5px 0;
+    color: black;
+}
+
+.sectionHeader p {
+    color: rgb(90, 90, 90);
+    font-size: 14px;
+    margin: 0;
+}
+
+.bookCount {
+    white-space: nowrap;
+    padding: 9px 16px;
+    border-radius: 20px;
+    background-color: rgb(231, 200, 141);
+    color: rgb(90, 90, 90);
+    font-size: 13px;
     font-weight: bold;
 }
 
-.noWeight {
-    font-weight: normal;
+/* Cards */
+
+.cardContainer {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(210px, 1fr)
+    );
+    gap: 30px;
+    width: 100%;
+    align-items: stretch;
 }
 
-.info {
+.cardItem {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+}
+
+/* Estado vazio */
+
+.emptyState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 65px 20px;
+    background-color: rgb(242, 242, 242);
+    border-radius: 8px;
+    border: 1px dashed rgb(176, 150, 86);
+}
+
+.emptyIcon {
+    font-size: 55px;
+    margin-bottom: 15px;
+}
+
+.emptyState h3 {
+    font-family: var(--fonte3);
+    font-size: 25px;
+    color: black;
+    margin-bottom: 10px;
+}
+
+.emptyState p {
+    max-width: 450px;
     color: rgb(90, 90, 90);
-    font-weight: 200%;
-    margin-top: 8%;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
 }
 
-.divTitle {
-    text-align: center;
-    margin: auto;
-    background: linear-gradient(95deg,rgb(229, 193, 126), rgb(231, 200, 141));
-    width: 90%;
-    height: 1%;
+/* Botão voltar */
+
+.footerActions {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 45px;
+    padding-top: 25px;
+    border-top: 1px solid rgb(223, 191, 110);
 }
 
-.linkNone {
+.backButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    border-radius: 5px;
+    background-color: rgb(141, 96, 13);
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
     text-decoration: none;
-    color: inherit;
+    transition: .2s ease;
 }
 
-.pCenter {
-    text-align: center;
+.backButton:hover {
+    background-color: rgb(233, 158, 18);
+    color: white;
 }
+
+.backButton span {
+    font-size: 20px;
+}
+
+/* Responsividade */
 
 @media (max-width: 1024px) {
-    .navbar {
-        flex-direction: column;
-        padding: 2%;
-        font-size: 95%;
+
+    .main {
+        width: 94%;
     }
 
-    .divMain {
-        text-align: center;
+    .profileHeader {
+        padding: 40px 5%;
+    }
+
+    .content {
+        padding: 35px 5%;
+    }
+
+    .cardContainer {
+        grid-template-columns: repeat(
+            auto-fill,
+            minmax(190px, 1fr)
+        );
+        gap: 20px;
     }
 }
 
 @media (max-width: 600px) {
+
     .navbar {
-        font-size: 85%;
-        padding: 4%;
         flex-direction: column;
+        padding: 4%;
     }
+
+    .main {
+        width: 96%;
+        margin: 15px 0;
+    }
+
+    .profileHeader {
+        flex-direction: column;
+        text-align: center;
+        padding: 35px 20px;
+        gap: 15px;
+    }
+
+    .profileIcon {
+        min-width: 90px;
+        width: 90px;
+        height: 90px;
+    }
+
+    .profileIcon span {
+        font-size: 42px;
+    }
+
+    .profileInfo {
+        align-items: center;
+    }
+
+    .profileInfo h1 {
+        font-size: 30px;
+    }
+
+    .profileInfo p {
+        line-height: 1.6;
+    }
+
+    .content {
+        padding: 30px 20px;
+    }
+
+    .sectionHeader {
+        flex-direction: column;
+        align-items: flex-start;
+        margin-bottom: 25px;
+    }
+
+    .sectionHeader h2 {
+        font-size: 26px;
+    }
+
+    .cardContainer {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px 10px;
+    }
+
+    .bookCount {
+        align-self: flex-start;
+    }
+
+    .emptyState {
+        padding: 45px 15px;
+    }
+
+    .footerActions {
+        justify-content: center;
+    }
+
 }
 
+@media (max-width: 380px) {
+
+    .cardContainer {
+        grid-template-columns: 1fr;
+    }
+
+}

@@ -1,5 +1,7 @@
+
 import React from 'react';
 import styles from './NovelConfig.module.css';
+
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 import { useNavigate } from 'react-router-dom';
@@ -9,7 +11,7 @@ import Modal from 'react-bootstrap/Modal';
 
 import { NovelConfigProp } from '../../interfaces/NovelInterfaces';
 
-const NovelConfig: React.FC<NovelConfigProp> =({
+const NovelConfig: React.FC<NovelConfigProp> = ({
     chageNovelImage,
     changeNovelStatusSubmit,
     handleFileChange,
@@ -27,117 +29,218 @@ const NovelConfig: React.FC<NovelConfigProp> =({
 
     const navigate = useNavigate();
 
-
     const changeNovelStatus = (statusId: number) => {
         setNovelStatusId(statusId);
         changeNovelStatusSubmit();
-    }
+    };
 
     function goToChapterRegister() {
+        handleCloseConfig();
         navigate(`/chapterRegister/${novelName}`);
     }
 
     return (
         <>
-            {showModalConfig && (
-                <>
-                    <Modal show={showModalConfig} onHide={handleCloseConfig}>
-                        <Modal.Header closeButton>
-                            <Modal.Title>Configurações</Modal.Title>
-                        </Modal.Header>
-                        <Modal.Body>
-                            <div className={styles.divModalBtn}>
-                                <button
-                                    onClick={goToChapterRegister}
-                                    className="btn btn-warning"
-                                >Cadastrar Capítulo</button>
 
-                                <button
-                                    onClick={handleShowNovelStatus}
-                                    className="btn btn-warning">
-                                    Status da Novel
-                                </button>
+            {/* Modal principal */}
+            <Modal
+                show={showModalConfig}
+                onHide={handleCloseConfig}
+                centered
+                backdrop="static"
+            >
+                <Modal.Header closeButton className={styles.modalHeader}>
+                    <Modal.Title>
+                        ⚙ Configurações da obra
+                    </Modal.Title>
+                </Modal.Header>
 
-                                <button
-                                    onClick={handleShowImage}
-                                    className="btn btn-warning">
-                                    Mudar Capa da Novel
-                                </button>
+                <Modal.Body className={styles.modalBody}>
+
+                    <p className={styles.modalDescription}>
+                        Gerencie sua obra e mantenha suas informações atualizadas.
+                    </p>
+
+                    <div className={styles.configOptions}>
+
+                        <button
+                            type="button"
+                            onClick={goToChapterRegister}
+                            className={styles.configOption}
+                        >
+                            <span className={styles.optionIcon}>📖</span>
+
+                            <div>
+                                <strong>Cadastrar capítulo</strong>
+                                <small>Adicione novos capítulos à sua história.</small>
                             </div>
-                        </Modal.Body>
-                        <Modal.Footer>
-                            <Button variant="secondary" onClick={handleCloseConfig}>
-                                Fechar
+
+                            <span className={styles.optionArrow}>→</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={handleShowNovelStatus}
+                            className={styles.configOption}
+                        >
+                            <span className={styles.optionIcon}>📌</span>
+
+                            <div>
+                                <strong>Alterar status</strong>
+                                <small>Atualize o andamento da sua obra.</small>
+                            </div>
+
+                            <span className={styles.optionArrow}>→</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={handleShowImage}
+                            className={styles.configOption}
+                        >
+                            <span className={styles.optionIcon}>🖼</span>
+
+                            <div>
+                                <strong>Alterar capa</strong>
+                                <small>Escolha uma nova imagem para sua obra.</small>
+                            </div>
+
+                            <span className={styles.optionArrow}>→</span>
+                        </button>
+
+                    </div>
+
+                </Modal.Body>
+
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={handleCloseConfig}>
+                        Fechar
+                    </Button>
+                </Modal.Footer>
+            </Modal>
+
+
+            {/* Modal de status */}
+            <Modal
+                show={showModalNovelStatus}
+                onHide={handleCloseNovelStatus}
+                centered
+            >
+                <Modal.Header closeButton className={styles.modalHeader}>
+                    <Modal.Title>
+                        Alterar status da obra
+                    </Modal.Title>
+                </Modal.Header>
+
+                <Modal.Body className={styles.modalBody}>
+
+                    <p className={styles.modalDescription}>
+                        Selecione o status atual da sua história.
+                    </p>
+
+                    <form onSubmit={changeNovelStatusSubmit} className={styles.statusOptions}>
+
+                        <button
+                            className={styles.statusButton}
+                            onClick={() => changeNovelStatus(1)}
+                        >
+                            <span>✍️</span>
+                            <strong>Em andamento</strong>
+                        </button>
+
+                        <button
+                            className={styles.statusButton}
+                            onClick={() => changeNovelStatus(2)}
+                        >
+                            <span>🏆</span>
+                            <strong>Finalizado</strong>
+                        </button>
+
+                        <button
+                            className={styles.statusButton}
+                            onClick={() => changeNovelStatus(3)}
+                        >
+                            <span>⏸️</span>
+                            <strong>Em hiato</strong>
+                        </button>
+
+                    </form>
+
+                </Modal.Body>
+
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={handleCloseNovelStatus}>
+                        Fechar
+                    </Button>
+                </Modal.Footer>
+            </Modal>
+
+
+            {/* Modal de alteração da capa */}
+            <Modal
+                show={showModalImage}
+                onHide={handleCloseImage}
+                centered
+            >
+                <Modal.Header closeButton className={styles.modalHeader}>
+                    <Modal.Title>
+                        Alterar capa da obra
+                    </Modal.Title>
+                </Modal.Header>
+
+                <Modal.Body className={styles.modalBody}>
+
+                    <p className={styles.modalDescription}>
+                        Escolha uma imagem para representar sua história.
+                    </p>
+
+                    <form onSubmit={chageNovelImage}>
+
+                        <div className={styles.uploadContainer}>
+
+                            <label htmlFor="novelCover">
+                                Selecione a imagem da capa
+                            </label>
+
+                            <input
+                                type="file"
+                                className="form-control"
+                                id="novelCover"
+                                accept="image/*"
+                                onChange={handleFileChange}
+                                required
+                            />
+
+                            <small>
+                                Escolha uma imagem no formato JPG, PNG ou WEBP.
+                            </small>
+
+                        </div>
+
+                        <div className={styles.uploadActions}>
+                            <Button
+                                variant="secondary"
+                                type="button"
+                                onClick={handleCloseImage}
+                            >
+                                Cancelar
                             </Button>
-                        </Modal.Footer>
-                    </Modal>
-                </>
-            )}
-            {showModalNovelStatus && (
-                <>
-                    <Modal show={showModalNovelStatus} onHide={handleCloseNovelStatus}>
-                        <Modal.Header closeButton>
-                            <Modal.Title>Mudar Status da Novel</Modal.Title>
-                        </Modal.Header>
-                        <Modal.Body>
-                            <form onSubmit={changeNovelStatusSubmit} className={styles.formModal}>
-                                <button
-                                    className="btn btn-primary"
-                                    onClick={() => changeNovelStatus(1)}>Em Curso
-                                </button>
-                                <button
-                                    className="btn btn-primary"
-                                    onClick={() => changeNovelStatus(2)}>Finalizado
-                                </button>
-                                <button
-                                    className="btn btn-primary"
-                                    onClick={() => changeNovelStatus(3)}>Hiato
-                                </button>
-                            </form>
-                        </Modal.Body>
-                        <Modal.Footer>
-                            <Button variant="secondary" onClick={handleCloseNovelStatus}>
-                                Fechar
+
+                            <Button
+                                variant="warning"
+                                type="submit"
+                            >
+                                Enviar capa
                             </Button>
-                        </Modal.Footer>
-                    </Modal>
-                </>
-            )}
-            {showModalImage && (
-                <>
-                    <Modal show={showModalImage} onHide={handleCloseImage}>
-                        <Modal.Header closeButton>
-                            <Modal.Title>Mudar Capa da Novel</Modal.Title>
-                        </Modal.Header>
-                        <Modal.Body>
-                            <form onSubmit={chageNovelImage} className={styles.formModal}>
-                                <div className="input-group">
-                                    <input
-                                        type="file"
-                                        className="form-control"
-                                        id="inputGroupFile04"
-                                        aria-describedby="inputGroupFileAddon04"
-                                        aria-label="Upload"
-                                        onChange={handleFileChange}
-                                        required
-                                    />
-                                    <button
-                                        className="btn btn-outline-secondary"
-                                        type="submit"
-                                        id="inputGroupFileAddon04">Enviar</button>
-                                </div>
-                            </form>
-                        </Modal.Body>
-                        <Modal.Footer>
-                            <Button variant="secondary" onClick={handleCloseImage}>
-                                Fechar
-                            </Button>
-                        </Modal.Footer>
-                    </Modal>
-                </>
-            )}
+                        </div>
+
+                    </form>
+
+                </Modal.Body>
+            </Modal>
+
         </>
-    )
-}
+    );
+};
 
 export default NovelConfig;

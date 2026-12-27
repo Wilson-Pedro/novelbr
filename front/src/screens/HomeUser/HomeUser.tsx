@@ -35,7 +35,7 @@ export default function HomeUser() {
             <nav className={styles.navbar}>
                 <Navbar /> 
             </nav>
-            <section>
+            <section className={styles.sectionHome}>
                 <h1>Sua História começa aqui!</h1>
             </section>
             <div className={styles.lastReleases}>

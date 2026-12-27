@@ -15,8 +15,6 @@ export default function Home() {
 
     const [novelCards, setNovelCards] = useState<NovelCard[]>([]);
 
-    localStorage.clear();
-
     useEffect(() => {
         const fetchNovelCards = async () => {
             try {
@@ -35,7 +33,7 @@ export default function Home() {
             <nav className={styles.navbar}>
                 <Navbar />
             </nav>
-            <section>
+            <section className={styles.sectionHome}>
                 <h1>Sua História começa aqui!</h1>
             </section>
             <div className={styles.lastReleases}>

@@ -41,7 +41,7 @@ export default function UserRegister() {
                 <div className={styles.divUserRegister}>
                     <h3>CADASTRO</h3>
                 </div>
-                <form onSubmit={submitUser}>
+                <form onSubmit={submitUser} className={styles.form}>
                     <div className={styles.inputContainer}>
                         <label htmlFor="">Nome Completo:</label><br />
                         <input
