@@ -173,6 +173,21 @@
     font-size: 19px;
     line-height: 2;
     overflow-wrap: break-word;
+
+    
+
+
+    overflow-y: auto;
+    overflow-x: hidden;
+    word-wrap: break-word;
+    /* overflow-wrap: break-word; */
+    vertical-align: top;
+    /* margin-top: 2%; */
+    text-align: left;
+    min-height: 100%;
+    height: auto;
+
+    white-space: pre-line;
 }
 
 .chapterContent p {
