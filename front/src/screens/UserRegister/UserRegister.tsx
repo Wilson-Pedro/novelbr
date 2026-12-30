@@ -4,8 +4,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 
 import { useNavigate } from 'react-router-dom';
 
-import axios from 'axios';
-const API_URL = process.env.REACT_APP_API;
+import { authorService } from '../../services/authorService';
 
 export default function UserRegister() {
 
@@ -20,13 +19,12 @@ export default function UserRegister() {
         e.preventDefault();
 
         try {
-            const response = await axios.post(`${API_URL}/authors/`, {
+            await authorService.registerAuthor({
                 name,
                 username,
                 email,
                 password,
             });
-            //console.log(response)
             navigate('/login');
         } catch(error) {
             console.error(error)
@@ -43,7 +41,7 @@ export default function UserRegister() {
                 <div className={styles.divUserRegister}>
                     <h3>CADASTRO</h3>
                 </div>
-                <form onSubmit={submitUser}>
+                <form onSubmit={submitUser} className={styles.form}>
                     <div className={styles.inputContainer}>
                         <label htmlFor="">Nome Completo:</label><br />
                         <input

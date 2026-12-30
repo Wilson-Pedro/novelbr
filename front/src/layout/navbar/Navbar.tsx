@@ -1,112 +1,164 @@
-import React, { useState, useEffect } from 'react';
+
+import React, { useEffect, useState } from 'react';
 import styles from './Navbar.module.css';
+
 import Search from '../../component/search/Search';
 
 import 'bootstrap/dist/css/bootstrap.min.css';
-import 'bootstrap/dist/js/bootstrap.bundle.min.js';
-
 import Dropdown from 'react-bootstrap/Dropdown';
 
-import  { useNavigate } from 'react-router-dom';
-
-import axios from 'axios';
-
-const API_URL = process.env.REACT_APP_API;
+import { useNavigate } from 'react-router-dom';
+import { authorService } from '../../services/authorService';
 
 const Navbar: React.FC = () => {
-
-    const [username, setUsername] = useState<string>('');
     const navigate = useNavigate();
 
+    const [username, setUsername] = useState<string>('');
+    const [isLoggedIn, setIsLoggedIn] = useState<boolean>(
+        Boolean(localStorage.getItem('token'))
+    );
+
     useEffect(() => {
-
         const token = localStorage.getItem('token');
-        const userId = parseInt(localStorage.getItem('userId') || '');
+        const userId = Number(localStorage.getItem('userId'));
 
-        if(token) {
-            const fetchGenders = async () => {
-                try {
-                    const response = await axios.get(`${API_URL}/authors/${userId}`, {
-                        headers: {
-                            Authorization: `Bearer ${token}`
-                        }
-                    })
+        setIsLoggedIn(Boolean(token));
+
+        if (!token || !Number.isInteger(userId) || userId <= 0) {
+            setUsername('');
+            return;
+        }
+
+        let active = true;
+
+        const fetchAuthorInfo = async () => {
+            try {
+                const response = await authorService.fetchAuthorInfoById(userId);
+
+                if (active) {
                     setUsername(response.data.username);
-                } catch(error) {
-                    console.log("Error ao dados do author por id ", error)
                 }
+            } catch (error) {
+                console.error('Erro ao buscar informações do autor:', error);
             }
-            fetchGenders();
+        };
+
+        fetchAuthorInfo();
+
+        return () => {
+            active = false;
+        };
+    }, []);
+
+    const goToHome = () => {
+        navigate(isLoggedIn ? '/homeUser' : '/');
+    };
+
+    const goToProfile = () => {
+        if (username) {
+            navigate(`/profile/${encodeURIComponent(username)}`);
         }
-    }, [navigate]); 
-    
-    function goToHome() {
-        if(localStorage.getItem('token') != null) {
-            navigate(`/homeUser`);
-        } else {
-            navigate("/");
-        }
-    }
+    };
 
-    function goToProfile() {
-        navigate(`/profile/${username}`)
-    }
+    const logout = () => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('userId');
+        localStorage.removeItem('username');
 
-    function goToRegister() {
-        navigate(`/register`)
-    }
+        setIsLoggedIn(false);
+        setUsername('');
 
-    function goToLogin() {
-        navigate(`/login`)
-    }
+        navigate('/');
+    };
 
-    return(
-        <>
-            <div className={styles.divTitle}>
-                <h1 onClick={goToHome}>NOVELS BR</h1>
-            </div>
-            <div className={styles.search}>
-                <Search />
-            </div>
-            <nav className="container-fluid">
-                {localStorage.getItem('token') ? (
-                    <>
-                        <Dropdown>
-                            <Dropdown.Toggle variant='Warning'>
-                                Usuário
+    return (
+        <header className={styles.navbar}>
+            <div className={styles.navbarContent}>
+                <button
+                    type="button"
+                    className={styles.logo}
+                    onClick={goToHome}
+                    aria-label="Ir para a página inicial"
+                >
+                    <span className={styles.logoIcon}>N</span>
+                    <span className={styles.logoText}>NOVELS BR</span>
+                </button>
+
+                <div className={styles.search}>
+                    <Search />
+                </div>
+
+                <div className={styles.userMenu}>
+                    {isLoggedIn ? (
+                        <Dropdown align="end">
+                            <Dropdown.Toggle
+                                variant="warning"
+                                id="user-dropdown"
+                                className={styles.dropdownToggle}
+                            >
+                                <span className={styles.userIcon}>♙</span>
+                                <span>
+                                    {username || 'Minha conta'}
+                                </span>
                             </Dropdown.Toggle>
 
                             <Dropdown.Menu className={styles.dropdownMenu}>
-                                <Dropdown.Item className={styles.dropdownItem} onClick={goToHome}>Home</Dropdown.Item>
-                                <Dropdown.Item className={styles.dropdownItem} onClick={goToProfile}>Perfil</Dropdown.Item>
-                                <Dropdown.Item 
-                                className={styles.dropdownItem} 
-                                href="/" 
-                                onClick={() => {
-                                    localStorage.clear();
-                                    navigate("/");
-                                }}
-                                >Sair</Dropdown.Item>
+                                <Dropdown.Item
+                                    onClick={goToHome}
+                                    className={styles.dropdownItem}
+                                >
+                                    <span>⌂</span> Início
+                                </Dropdown.Item>
+
+                                <Dropdown.Item
+                                    onClick={goToProfile}
+                                    disabled={!username}
+                                    className={styles.dropdownItem}
+                                >
+                                    <span>♙</span> Meu perfil
+                                </Dropdown.Item>
+
+                                <Dropdown.Divider />
+
+                                <Dropdown.Item
+                                    onClick={logout}
+                                    className={`${styles.dropdownItem} ${styles.logoutItem}`}
+                                >
+                                    <span>↪</span> Sair
+                                </Dropdown.Item>
                             </Dropdown.Menu>
                         </Dropdown>
-                    </>
-                ) : (
-                    <>
-                        <Dropdown>
-                            <Dropdown.Toggle variant='Warning'>
+                    ) : (
+                        <Dropdown align="end">
+                            <Dropdown.Toggle
+                                variant="warning"
+                                id="guest-dropdown"
+                                className={styles.dropdownToggle}
+                            >
                                 Mais
                             </Dropdown.Toggle>
 
                             <Dropdown.Menu className={styles.dropdownMenu}>
-                                <Dropdown.Item className={styles.dropdownItem} onClick={goToRegister}>Cadastrar</Dropdown.Item>
-                                <Dropdown.Item className={styles.dropdownItem} onClick={goToLogin}>Login</Dropdown.Item>
+                                <Dropdown.Item
+                                    onClick={() => navigate('/register')}
+                                    className={styles.dropdownItem}
+                                >
+                                    Criar conta
+                                </Dropdown.Item>
+
+                                <Dropdown.Item
+                                    onClick={() => navigate('/login')}
+                                    className={styles.dropdownItem}
+                                >
+                                    Entrar
+                                </Dropdown.Item>
                             </Dropdown.Menu>
                         </Dropdown>
-                    </>
-                )}
-            </nav>
-        </>
+                    )}
+                </div>
+            </div>
+        </header>
     );
-}
+};
 
 export default Navbar;

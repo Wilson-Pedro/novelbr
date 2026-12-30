@@ -1,9 +1,106 @@
-.div_btn {
+
+.pagination {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
     width: 100%;
-    height: 5%;
+    margin: 30px 0;
+}
+
+.div_btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pageButton {
+    padding: 9px 16px;
+    border: 1px solid rgb(141, 96, 13);
+    border-radius: 8px;
+    background: linear-gradient(
+        rgb(233, 158, 18),
+        rgb(141, 96, 13)
+    );
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s;
+}
+
+.pageButton:hover:not(:disabled) {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+.pageButton:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.pageSearch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: rgb(90, 60, 10);
+    font-weight: 600;
+}
+
+.searchControls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.searchControls input {
+    width: 90px;
+    padding: 8px;
+    border: 1px solid rgb(190, 160, 100);
+    border-radius: 8px;
+    text-align: center;
+    outline: none;
+}
+
+.searchControls input:focus {
+    border-color: rgb(141, 96, 13);
+    box-shadow: 0 0 0 3px rgba(141, 96, 13, 0.15);
+}
+
+.searchControls button {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 1%;
-    padding-top: 5%;
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 8px;
+    background: rgb(141, 96, 13);
+    color: white;
+    cursor: pointer;
+}
+
+.searchControls button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.pageInfo {
+    margin: 0;
+    color: rgb(90, 60, 10);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+@media (max-width: 480px) {
+    .div_btn {
+        gap: 5px;
+    }
+
+    .pageButton {
+        padding: 8px 11px;
+        font-size: 13px;
+    }
 }

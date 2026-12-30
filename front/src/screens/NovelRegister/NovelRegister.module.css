@@ -1,3 +1,4 @@
+
 @charset "UTF-8";
 
 @import url('https://fonts.googleapis.com/css2?family=Passion+One:wght@400;700;900&display=swap');
@@ -6,120 +7,452 @@
 
 :root {
     --fonte1: Verdana, Geneva, Tahoma, sans-serif;
-    --fonte2: 'Passion One', 'cursive';
-    --fonte3: 'Sriracha', 'cursive';
+    --fonte2: 'Passion One', cursive;
+    --fonte3: 'Sriracha', cursive;
 }
 
 .container {
     width: 100%;
-    height: 100%;
+    min-height: 100vh;
     display: flex;
-    justify-content: center;
-    align-items: center;
     flex-direction: column;
-    background: linear-gradient(rgb(176, 150, 86), rgb(223, 191, 110));
+    align-items: center;
+
+    background: linear-gradient(
+        rgb(176, 150, 86),
+        rgb(223, 191, 110)
+    );
+
+    font-family: var(--fonte1);
 }
+
+/* NAVBAR */
 
 .navbar {
     display: flex;
     width: 100%;
-    flex-direction: row;
-    justify-content: space-around;
+    justify-content: center;
     align-items: center;
     padding: .5%;
-    background-image: linear-gradient(rgb(233, 158, 18), rgb(141, 96, 13));
+
+    background-image: linear-gradient(
+        rgb(233, 158, 18),
+        rgb(141, 96, 13)
+    );
+
     border-bottom: 1px solid black;
 }
 
+/* CONTEÚDO PRINCIPAL */
+
 .main {
+    width: 90%;
+    max-width: 1050px;
+    margin: 35px 0;
+    padding: 40px;
+
     background-color: white;
-    width: 49%;
-    height: 100%;
-    box-shadow: 0px 0px 3px 0px black;
-    border-radius: 7px;
+    border-radius: 10px;
+
+    box-shadow: 0px 0px 8px rgba(0, 0, 0, .25);
 }
 
-form {
+/* CABEÇALHO */
+
+.pageHeader {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid rgb(220, 220, 220);
+}
+
+.sectionLabel {
+    color: rgb(141, 96, 13);
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.pageHeader h1 {
+    font-family: var(--fonte3);
+    font-size: 36px;
+    margin: 10px 0;
+}
+
+.pageHeader p {
+    color: rgb(110, 110, 110);
+    font-size: 14px;
+    margin: 0;
+}
+
+/* FORMULÁRIO */
+
+.form {
+    width: 100%;
+}
+
+.formSection {
+    margin-bottom: 40px;
+}
+
+.sectionTitle {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.sectionTitle > span {
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-direction: column;
-    height: 100%;
-    width: 100%;
-    max-width: 600px;
-    padding-bottom: 10%;
+
+    min-width: 42px;
+    height: 42px;
+
+    border-radius: 50%;
+
+    background: linear-gradient(
+        rgb(233, 158, 18),
+        rgb(141, 96, 13)
+    );
+
+    color: white;
+    font-family: var(--fonte2);
+    font-size: 22px;
 }
+
+.sectionTitle h2 {
+    font-family: var(--fonte3);
+    font-size: 23px;
+    margin: 0;
+}
+
+.sectionTitle p {
+    font-size: 12px;
+    color: rgb(120, 120, 120);
+    margin: 4px 0 0;
+}
+
+/* CAMPOS */
 
 .formDiv {
-    width: 100%;
-    padding-left: 5%;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 25px;
 }
 
-.formDiv label {
-    font-size: 20px;
+.formDiv > label {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: rgb(55, 55, 55);
 }
 
-.formDiv input, 
+.formDiv input,
 .formDiv textarea {
-    font-size: 15px;
-    border: 1px solid black;
-    width: 100%;
-    padding: 0.5rem;
-    border-radius: 4px;
+    font-size: 14px;
 }
+
+.formDiv input:focus,
+.formDiv textarea:focus {
+    border-color: rgb(141, 96, 13);
+    box-shadow: 0 0 5px rgba(141, 96, 13, .3);
+}
+
+.fieldDescription {
+    color: rgb(120, 120, 120);
+    font-size: 12px;
+    margin-bottom: 15px;
+}
+
+/* GÊNEROS */
 
 .divGenders {
-    padding-left: 3%;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 10px;
-    width: 100%;
-    margin: 1rem 0;
 }
 
-.div_genders input {
-    border: 1px solid black;
+.genderOption {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 10px 15px;
+
+    border: 1px solid rgb(210, 195, 165);
+    border-radius: 20px;
+
+    background-color: rgb(250, 248, 243);
+
+    cursor: pointer;
+    transition: .2s;
 }
+
+.genderOption:hover {
+    border-color: rgb(141, 96, 13);
+    background-color: rgb(245, 235, 215);
+}
+
+.genderOption input {
+    accent-color: rgb(141, 96, 13);
+    cursor: pointer;
+}
+
+.genderOption span {
+    font-size: 13px;
+    color: rgb(70, 70, 70);
+}
+
+.genderSelected {
+    background-color: rgb(229, 193, 126);
+    border-color: rgb(141, 96, 13);
+}
+
+.selectedCount {
+    color: rgb(141, 96, 13);
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+/* SINOPSE */
+
+.synopsis {
+    min-height: 180px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.characterCount {
+    align-self: flex-end;
+    margin-top: 7px;
+    font-size: 11px;
+    color: rgb(130, 130, 130);
+}
+
+/* CAPA */
+
+.imageSection {
+    display: flex;
+    align-items: center;
+    gap: 35px;
+
+    padding: 25px;
+
+    border: 1px dashed rgb(176, 150, 86);
+    border-radius: 8px;
+
+    background-color: rgb(250, 247, 240);
+}
+
+.imagePreview {
+    width: 170px;
+    height: 230px;
+    min-width: 170px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    background-color: rgb(239, 228, 205);
+    border: 1px solid rgb(210, 190, 150);
+    border-radius: 5px;
+}
+
+.imagePreview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.imagePlaceholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.imagePlaceholder span {
+    font-size: 45px;
+}
+
+.imagePlaceholder p {
+    font-size: 12px;
+    color: rgb(120, 100, 70);
+    margin: 5px 0 0;
+}
+
+.imageUpload {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.imageUpload label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.imageUpload input {
+    max-width: 100%;
+    font-size: 13px;
+}
+
+.imageUpload p {
+    font-size: 12px;
+    color: rgb(110, 110, 110);
+    line-height: 1.6;
+}
+
+.fileInfo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: rgb(90, 110, 20);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.fileInfo span {
+    font-weight: bold;
+}
+
+/* MENSAGENS */
+
+.errorMessage,
+.successMessage {
+    padding: 13px;
+    margin: 20px 0;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+.errorMessage {
+    color: rgb(150, 30, 30);
+    background-color: rgb(255, 235, 235);
+    border: 1px solid rgb(230, 170, 170);
+}
+
+.successMessage {
+    color: rgb(60, 110, 30);
+    background-color: rgb(235, 245, 225);
+    border: 1px solid rgb(180, 210, 160);
+}
+
+/* BOTÕES */
 
 .divBtn {
-    margin-top: 2rem;
-    flex-wrap: wrap;
     display: flex;
-    gap: 10px;
-    align-items: start;
-    justify-content: center;
-    width: 100%;
+    justify-content: flex-end;
+    gap: 15px;
+
+    padding-top: 25px;
+    border-top: 1px solid rgb(220, 220, 220);
 }
 
-.divBtn button {
-    min-width: 120px;
+.submitButton,
+.cancelButton {
+    min-width: 160px;
+    padding: 13px 20px;
+
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: .2s;
 }
 
-.linkNone {
-    text-decoration: none;
-    color: inherit;
+.submitButton {
+    border: none;
+    background-color: rgb(141, 96, 13);
+    color: white;
 }
 
-.checkBox {
-    border-color: black;
+.submitButton:hover:not(:disabled) {
+    background-color: rgb(90, 60, 10);
+    transform: translateY(-2px);
 }
+
+.cancelButton {
+    border: 1px solid rgb(200, 190, 170);
+    background-color: white;
+    color: rgb(100, 100, 100);
+}
+
+.cancelButton:hover:not(:disabled) {
+    background-color: rgb(245, 240, 230);
+    color: black;
+}
+
+.submitButton:disabled,
+.cancelButton:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+/* RESPONSIVIDADE */
 
 @media (max-width: 768px) {
-    .navbar {
-        flex-direction: column;
-        padding: 1rem;
-        font-size: 90%;
-    }
 
     .main {
-        padding: 1rem;
+        width: 95%;
+        padding: 30px 22px;
     }
 
-    form {
+    .imageSection {
+        gap: 20px;
+    }
+
+    .imagePreview {
+        width: 140px;
+        height: 195px;
+        min-width: 140px;
+    }
+
+}
+
+@media (max-width: 550px) {
+
+    .main {
+        padding: 25px 17px;
+        margin: 20px 0;
+    }
+
+    .pageHeader h1 {
+        font-size: 29px;
+    }
+
+    .sectionTitle h2 {
+        font-size: 20px;
+    }
+
+    .imageSection {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .imagePreview {
+        align-self: center;
+        width: 180px;
+        height: 245px;
+    }
+
+    .imageUpload {
         width: 100%;
     }
 
-    .formDiv label {
-        font-size: 16px;
+    .divBtn {
+        flex-direction: column-reverse;
     }
+
+    .submitButton,
+    .cancelButton {
+        width: 100%;
+    }
+
 }

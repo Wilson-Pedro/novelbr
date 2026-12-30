@@ -9,20 +9,16 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 
 import { NovelCard } from '../../interfaces/NovelInterfaces';
 
-import axios from 'axios';
-
-const API_URL = process.env.REACT_APP_API;
+import { novelService } from '../../services/novelService';
 
 export default function Home() {
 
     const [novelCards, setNovelCards] = useState<NovelCard[]>([]);
 
-    localStorage.clear();
-
     useEffect(() => {
         const fetchNovelCards = async () => {
             try {
-                const response = await axios.get(`${API_URL}/novels/novelCards`);
+                const response = await novelService.fetchNovelCards();
                 setNovelCards(response.data);
             } catch(error) {
                 console.log(error)
@@ -37,7 +33,7 @@ export default function Home() {
             <nav className={styles.navbar}>
                 <Navbar />
             </nav>
-            <section>
+            <section className={styles.sectionHome}>
                 <h1>Sua História começa aqui!</h1>
             </section>
             <div className={styles.lastReleases}>
@@ -47,7 +43,7 @@ export default function Home() {
                 <div className={styles.cardContainer}>
                     {novelCards.map((novelCard, index) => (
                         <Card
-                            index={index}
+                            key={index}
                             authorId={novelCard.authorId}
                             novelId={novelCard.novelId}
                             imagePath={novelCard.imageUri}

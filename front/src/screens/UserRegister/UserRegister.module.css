@@ -51,7 +51,7 @@
     color: rgb(78, 53, 8);
 }
 
-form {
+.form {
     background-color: white;
 }
 
@@ -61,13 +61,13 @@ form {
     background-color: white;
 }
 
-form label {
+.form label {
     margin-top: 8%;
     font-weight: bold;
     background-color: white;
 }
 
-form input {
+.form input {
     background-color: white;
     border: none;
     border-bottom: 2px solid black;

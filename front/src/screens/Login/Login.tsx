@@ -1,95 +1,167 @@
+
 import React, { useState } from 'react';
 import styles from './Login.module.css';
+
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 import { useNavigate } from 'react-router-dom';
-
-import axios from 'axios';
-
-const API_URL = process.env.REACT_APP_API;
+import { authService } from '../../services/authService';
 
 export default function Login() {
 
     const [username, setUsername] = useState<string>('');
     const [password, setPassword] = useState<string>('');
     const [error, setError] = useState<string>('');
+    const [loading, setLoading] = useState<boolean>(false);
 
     const navigate = useNavigate();
-
-    localStorage.clear();
 
     function goToHome() {
         navigate('/');
     }
 
-    function goToHomeUser() {
-        navigate('/homeUser');
-    }
-
-    const submitLogin = async (e:any) => {
+    const submitLogin = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
+        setError('');
+        setLoading(true);
+
         try {
-            const response = await axios.post(`${API_URL}/auth/login`, {
+
+            const response = await authService.login({
                 login: username,
                 password: password
-            }, {
-                withCredentials: true,
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            })
+            });
 
-            if(response != null) {
-                const data = response.data;
-                localStorage.setItem('userId', data.userId)
-                localStorage.setItem('token', data.token);
-                localStorage.setItem('username', data.username)
+            if (!response?.data?.token) {
+                setError('Não foi possível realizar o login.');
+                return;
             }
 
-            goToHomeUser(); 
-        } catch(error) {
-            setError("Username ou Senha inválidos")
-            console.log(error)
+            const data = response.data;
+
+            localStorage.setItem('userId', data.userId);
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('username', data.username);
+
+            navigate('/homeUser');
+
+        } catch (error) {
+
+            setError('Username ou senha inválidos.');
+            console.error('Erro ao realizar login:', error);
+
+        } finally {
+            setLoading(false);
         }
-    }
+    };
 
-    return(
-        <div className={styles.container}>
-            <div className={styles.formContainer}>
-                <div className={styles.divLogin}>
-                    <h3>LOGIN</h3>
+    return (
+        <main className={styles.container}>
+
+            <section className={styles.formContainer}>
+
+                {/* Identidade da plataforma */}
+                <div className={styles.brandSection}>
+
+                    <div className={styles.logo}>
+                        <span>N</span>
+                    </div>
+
+                    <h1>novelsbr</h1>
+
+                    <p>
+                        Histórias que merecem ser contadas.
+                    </p>
+
                 </div>
-                <p className={styles.errorMessage}>{error}</p>
-                <form onSubmit={submitLogin}>
-                    <div className={styles.inputContainer}>
-                        <label htmlFor="">Username:</label><br />
-                        <input
-                            type="text"
-                            placeholder="username"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                            required
-                        />
+
+                {/* Formulário */}
+                <div className={styles.loginSection}>
+
+                    <div className={styles.divLogin}>
+                        <h2>Bem-vindo de volta!</h2>
+
+                        <p>
+                            Entre na sua conta e continue
+                            explorando o universo das histórias.
+                        </p>
                     </div>
 
-                    <div className={styles.inputContainer}>
-                        <label htmlFor="">Senha:</label><br />
-                        <input
-                            type="password"
-                            placeholder="Senha"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                        />
-                    </div>
+                    {error && (
+                        <div className={styles.errorMessage} role="alert">
+                            {error}
+                        </div>
+                    )}
 
-                    <div className={styles.buttonContainer}>
-                        <button type="submit" className="btn btn-primary">Login</button>
-                        <button onClick={goToHome} className="btn btn-danger">Voltar</button>
-                    </div>
-                </form>
-            </div>
-        </div>
+                    <form onSubmit={submitLogin}>
+
+                        <div className={styles.inputContainer}>
+
+                            <label htmlFor="username">
+                                Username
+                            </label>
+
+                            <input
+                                id="username"
+                                type="text"
+                                placeholder="Digite seu username"
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
+                                autoComplete="username"
+                                required
+                            />
+
+                        </div>
+
+                        <div className={styles.inputContainer}>
+
+                            <label htmlFor="password">
+                                Senha
+                            </label>
+
+                            <input
+                                id="password"
+                                type="password"
+                                placeholder="Digite sua senha"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                autoComplete="current-password"
+                                required
+                            />
+
+                        </div>
+
+                        <div className={styles.buttonContainer}>
+
+                            <button
+                                type="submit"
+                                className={styles.loginButton}
+                                disabled={loading}
+                            >
+                                {loading ? 'Entrando...' : 'Entrar'}
+                            </button>
+
+                            <button
+                                type="button"
+                                className={styles.backButton}
+                                onClick={goToHome}
+                            >
+                                Voltar para o início
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <footer className={styles.footer}>
+                    <p>novelsbr © 2026 - Compartilhe suas histórias.</p>
+                </footer>
+
+            </section>
+
+        </main>
     );
 }

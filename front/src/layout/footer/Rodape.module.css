@@ -1,4 +1,4 @@
-footer {
+.footer {
     /* background-color: rgb(141, 96, 13); */
     background-image: linear-gradient(rgb(233, 158, 18), rgb(141, 96, 13));
     width: 100%;
@@ -8,7 +8,7 @@ footer {
     border-top: 1px solid black;
 }
 
-footer h3 {
+.footer h3 {
     margin: auto;
     width: 7%;
     color: rgb(41, 27, 2);
@@ -17,6 +17,6 @@ footer h3 {
     cursor: pointer;
 }
 
-footer h3:hover {
+.footer h3:hover {
     color: rgb(10, 7, 0);
 }
